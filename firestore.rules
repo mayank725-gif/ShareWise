@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Users collection: only authenticated users can read; users can only edit their own profile
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Groups collection: only authenticated users can access
+    match /groups/{groupId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Expenses collection: only authenticated users can access
+    match /expenses/{expenseId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Chats collection: only authenticated users can access
+    match /chats/{chatId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Audit logs
+    match /audit_logs/{logId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Email logs
+    match /email_logs/{logId} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}

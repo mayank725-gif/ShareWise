@@ -1,0 +1,12 @@
+{
+  "name": "sharewise",
+  "version": "2.0.0",
+  "description": "ShareWise - Autonomous Financial Ledger & Peer-to-Peer Settlement PWA",
+  "main": "index.html",
+  "scripts": {
+    "start": "node local_server.js"
+  },
+  "dependencies": {
+    "nodemailer": "^10.2.1"
+  }
+}

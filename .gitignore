@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+whatsapp-bot/node_modules/
+
+# Vercel & Deployments
+.vercel/
+
+# Environment Variables & Secrets
+.env*
+*.env
+.env.local
+.env.production.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS Files
+Thumbs.db
+.DS_Store

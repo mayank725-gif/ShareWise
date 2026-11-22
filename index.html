@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ShareWise | Autonomous Financial Ledger & Peer-to-Peer Settlement</title>
+
+  <!-- Progressive Web App (PWA) Manifest & Mobile Meta Tags -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ShareWise" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22'
+            },
+            obsidian: {
+              DEFAULT: '#09090b',
+              surface: '#121215',
+              elevated: '#18181b',
+              border: '#27272a'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'SF Mono', 'Consolas', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Awesome 6 Icons (Precision Vectors) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Chart.js CDN for Analytics & Spend Breakdown -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Firebase App, Firestore & Auth SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+  <!-- EmailJS Browser SDK for Real Email Dispatch -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <!-- Client-side Fast QR Code Generator (Instant 0ms QR generation) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/qrcode.min.js?v=20261112v1"></script>
+
+  <!-- Custom High-Precision Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css?v=20261112v1" />
+
+  <!-- Commercial Anti-Inspect & Security Protection -->
+  <script>
+    (function() {
+      document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; }, false);
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); e.stopPropagation(); return false; }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (['I','i','J','j','C','c'].includes(e.key) || [73, 74, 67].includes(e.keyCode))) {
+          e.preventDefault(); e.stopPropagation(); return false;
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'u' || e.key === 'U' || e.keyCode === 85)) {
+          e.preventDefault(); e.stopPropagation(); return false;
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.keyCode === 83)) {
+          e.preventDefault(); e.stopPropagation(); return false;
+        }
+      }, true);
+      if (typeof window !== 'undefined' && window.console) {
+        window.console.log = function() {};
+        window.console.debug = function() {};
+        window.console.info = function() {};
+        window.console.dir = function() {};
+      }
+    })();
+  </script>
+</head>
+<body class="bg-[#fafaf6] text-[#193c34] min-h-screen flex flex-col font-sans transition-colors duration-200 relative selection:bg-[#f87746]/20 selection:text-[#193c34]">
+
+  <!-- ============================================================================= -->
+  <!-- HIGH-DENSITY EDITORIAL TELEMETRY STATUS STRIP (Safar-AI + Viral Social Proof)  -->
+  <!-- ============================================================================= -->
+  <div class="telemetry-strip border-b border-[#e2e6de] bg-[#193c34] text-[#ecf1e8] text-[11px] font-mono py-1.5 px-3 sm:px-6 w-full z-40 relative">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <span class="flex items-center gap-1.5 font-bold tracking-wider text-white">
+          <span class="telemetry-pulse"></span>
+          <span>PAIRWISE ZERO-SUM ENGINE ACTIVE</span>
+        </span>
+        <span class="hidden sm:inline text-[#6b7a74]">/</span>
+        <span class="hidden sm:inline text-[#c9d5ce]">₹1,42,800 SETTLED TODAY</span>
+        <span class="hidden md:inline text-[#6b7a74]">/</span>
+        <span class="hidden md:inline text-[#c9d5ce]">NPCI UPI DYNAMIC QR PROTOCOL</span>
+      </div>
+      <div class="flex items-center gap-2.5 text-[10px]">
+        <span class="text-[#f87746] font-bold">100% MATHEMATICAL PRECISION</span>
+        <span class="text-[#6b7a74] hidden sm:inline">/</span>
+        <span class="text-[#c9d5ce] hidden sm:inline font-mono">ZERO SPREAD FEE</span>
+      </div>
+    </div>
+  </div>
+
+    <!-- ============================================================================= -->
+  <!-- TOP NAVIGATION HEADER (Safar-AI Clean Commercial Header)                      -->
+  <!-- ============================================================================= -->
+  <header class="sticky top-0 z-40 bg-[#fafaf6]/95 backdrop-blur-md border-b border-[#e2e6de] transition-colors w-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 w-full">
+      
+      <!-- Brand Logo & Active Group Dropdown -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div onclick="returnToGroupGate()" class="cursor-pointer flex items-center gap-2 shrink-0 group" title="ShareWise Home">
+          <div class="w-9 h-9 rounded-full bg-[#193c34] text-white flex items-center justify-center font-black shadow-xs shrink-0 btn-tactile">
+            <i class="fa-solid fa-scale-balanced text-[#f87746] text-xs"></i>
+          </div>
+          <span class="font-black text-base tracking-tight text-[#193c34] hidden sm:inline">
+            ShareWise<span class="text-[#f87746]">.</span>
+          </span>
+        </div>
+
+        <!-- Group Selector Dropdown (Pill Geometry) -->
+        <div id="header-active-group-pill" class="flex items-center gap-1 pl-2 sm:pl-3 border-l border-[#e2e6de] shrink-0">
+          <div class="relative flex items-center">
+            <select
+              id="header-group-select"
+              onchange="handleHeaderGroupSelectChange(this.value)"
+              class="appearance-none pl-3 pr-7 py-1.5 rounded-full bg-white text-[#193c34] font-bold text-xs hover:border-[#193c34] transition-colors border border-[#e2e6de] focus:outline-none cursor-pointer max-w-[130px] sm:max-w-[170px] md:max-w-[210px] truncate shadow-xs"
+              title="Switch Group Ledger"
+            >
+              <option value="gate">All Groups</option>
+            </select>
+            <i class="fa-solid fa-chevron-down text-[8px] text-[#6b7a74] absolute right-2.5 pointer-events-none"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Segmented Tabs (Pill Geometry >=768px Only) -->
+      <div id="header-nav-tabs" class="header-desktop-tabs hidden md:flex items-center bg-[#ecf1e8] p-1 rounded-full border border-[#dfe5d5] shrink-0 mx-2">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all bg-[#193c34] text-white shadow-xs">
+          <i class="fa-solid fa-chart-pie text-[11px] text-[#f87746]"></i>
+          <span>Overview</span>
+        </button>
+        <button data-tab="expenses" onclick="switchTab('expenses')" class="nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-[#193c34] hover:bg-white/80">
+          <i class="fa-solid fa-receipt text-[11px]"></i>
+          <span>Transactions</span>
+        </button>
+        <button data-tab="chat" onclick="switchTab('chat')" class="nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-[#193c34] hover:bg-white/80">
+          <i class="fa-solid fa-comments text-[11px]"></i>
+          <span>Discussion</span>
+        </button>
+      </div>
+
+      <!-- Right Header Actions (Full Pill Controls) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="SoundFX.playClick(); openAddExpenseModal()" class="pill-button-accent hidden sm:inline-flex text-xs py-2 px-4 shadow-xs">
+          <i class="fa-solid fa-plus text-[10px]"></i>
+          <span>Record Expense</span>
+        </button>
+
+        <!-- Hidden ID anchors for JS compatibility -->
+        <span id="firebase-cloud-status" class="hidden"><span id="firebase-status-dot"></span><span id="firebase-status-text"></span></span>
+        <span id="header-group-actions-container" class="hidden"></span>
+        <button id="btn-install-pwa" class="hidden"></button>
+
+        <!-- Auth Button -->
+        <button id="auth-header-btn" onclick="openAuthModal()" class="pill-button-outline hidden sm:inline-flex text-xs py-1.5 px-3">
+          <span id="auth-header-text">Sign Out</span>
+        </button>
+
+        <!-- Dark Mode Toggle Button (Safar-AI Organic Dark Theme) -->
+        <button id="theme-toggle-header-btn" onclick="toggleTheme()" class="w-9 h-9 rounded-full border border-[#e2e6de] bg-white flex items-center justify-center text-[#193c34] hover:border-[#193c34] transition-all btn-tactile cursor-pointer shadow-2xs shrink-0" title="Toggle Light / Dark Theme">
+          <i id="theme-toggle-icon" class="fa-solid fa-moon text-xs"></i>
+        </button>
+
+        <!-- Current User Avatar & Profile Link -->
+        <div class="flex items-center gap-2 pl-1 border-l border-[#e2e6de] cursor-pointer" onclick="openUserProfileModal()" title="View profile & UPI ID">
+          <img id="current-user-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80" alt="Avatar" class="w-8 h-8 rounded-full object-cover ring-2 ring-[#193c34]/20" />
+          <div class="hidden xl:block text-left leading-tight">
+            <div id="current-user-name" class="text-xs font-bold text-[#193c34] truncate max-w-[90px]">Guest</div>
+            <div id="current-user-upi-badge" class="hidden"></div>
+          </div>
+        </div>
+
+        <!-- Mobile Menu Trigger -->
+        <button id="mobile-menu-toggle-btn" onclick="toggleMobileMenu()" class="w-9 h-9 rounded-full border border-[#e2e6de] bg-white flex md:hidden items-center justify-center text-[#193c34] hover:bg-[#fafaf6] transition-colors ml-0.5" title="Open Navigation">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ============================================================================= -->
+  <!-- MAIN WORKSPACE CONTAINER (Safar-AI Framed Canvas Layout)                       -->
+  <!-- ============================================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 pb-24 md:pb-12 overflow-x-hidden relative z-10">
+    <div id="main-tab-content">
+      <!-- Injected dynamically via js/app.js -->
+    </div>
+  </main>
+
+  <!-- ============================================================================= -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Mobile Only)                                    -->
+  <!-- ============================================================================= -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-zinc-800 px-4 py-2 flex md:hidden items-center justify-around text-xs shadow-xl">
+    <button onclick="switchTab('dashboard')" class="flex flex-col items-center gap-0.5 text-zinc-900 dark:text-white font-bold">
+      <i class="fa-solid fa-chart-pie text-sm text-emerald-500"></i>
+      <span class="text-[10px]">Overview</span>
+    </button>
+    <button onclick="switchTab('expenses')" class="flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+      <i class="fa-solid fa-receipt text-sm"></i>
+      <span class="text-[10px]">Expenses</span>
+    </button>
+    <button onclick="openAddExpenseModal()" class="w-11 h-11 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shadow-lg -mt-5 btn-tactile">
+      <i class="fa-solid fa-plus text-sm"></i>
+    </button>
+    <button onclick="switchTab('chat')" class="flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+      <i class="fa-solid fa-comments text-sm"></i>
+      <span class="text-[10px]">Chat</span>
+    </button>
+    <button onclick="returnToGroupGate()" class="flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+      <i class="fa-solid fa-layer-group text-sm"></i>
+      <span class="text-[10px]">Groups</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================================= -->
+  <!-- MOBILE SLIDE-OVER DRAWER MENU                                                 -->
+  <!-- ============================================================================= -->
+  <div id="mobile-menu-overlay" onclick="closeMobileMenu()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden md:hidden transition-opacity"></div>
+  <aside id="mobile-menu-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 md:hidden">
+    <div class="p-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center font-bold text-xs">
+          SW
+        </div>
+        <span class="font-bold text-sm text-zinc-900 dark:text-white">ShareWise Menu</span>
+      </div>
+      <button onclick="closeMobileMenu()" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-600 dark:hover:text-white">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs" id="mobile-menu-drawer-content"></div>
+    <div class="p-3 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-between text-[11px] text-zinc-400 font-mono">
+      <span>SHAREWISE PRO</span>
+      <button onclick="toggleTheme()" class="flex items-center gap-1.5 font-bold text-zinc-700 dark:text-zinc-300">
+        <i id="theme-toggle-icon-mobile" class="fa-solid fa-moon"></i> <span id="theme-toggle-label-mobile">Dark Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============================================================================= -->
+  <!-- FLOATING PWA INSTALL PROMPT BANNER                                            -->
+  <!-- ============================================================================= -->
+  <div id="pwa-install-banner" class="fixed bottom-16 md:bottom-6 left-4 right-4 max-w-md mx-auto z-50 hidden bg-zinc-950 text-white p-3.5 sm:p-4 rounded-2xl border border-emerald-500/30 shadow-2xl backdrop-blur-xl animate-slide-up flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <img src="icon-192.png" class="w-9 h-9 rounded-xl shadow-md border border-white/10 shrink-0" alt="ShareWise" />
+      <div>
+        <div class="font-extrabold text-xs flex items-center gap-1.5">
+          <span>Install Standalone App</span>
+          <span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 text-[9px] font-mono">PWA</span>
+        </div>
+        <div class="text-[10px] text-zinc-400">Launch from desktop or home screen with offline sync</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="triggerPWAInstall()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs btn-tactile">
+        Install
+      </button>
+      <button onclick="dismissPWABanner()" class="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white" title="Dismiss">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- FOOTER (Safar-AI Serene Editorial Ledger Signature)                           -->
+  <!-- ============================================================================= -->
+  <footer class="mt-auto border-t border-[#e2e6de] dark:border-zinc-800 bg-[#fafaf6] dark:bg-zinc-900 py-8 text-xs text-[#6b7a74] dark:text-zinc-400">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-[#193c34] text-white flex items-center justify-center font-bold text-xs">
+          <i class="fa-solid fa-scale-balanced text-[#f87746] text-[10px]"></i>
+        </div>
+        <span class="font-bold text-[#193c34] dark:text-white">ShareWise</span>
+        <span>•</span>
+        <span>Every shared expense, <span class="editorial-serif italic text-[#f87746]">beautifully simple.</span></span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px] text-[#6b7a74] dark:text-zinc-400">
+        <span>&copy; 2026 ShareWise Inc. All rights reserved.</span>
+        <span>•</span>
+        <span class="flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-[#10b981]"></i> Encrypted Cloud Ledger
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: AUTHENTICATION (High-Contrast Bank Security Standard)                 -->
+  <!-- ============================================================================= -->
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-sm rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down text-center">
+      
+      <div class="w-12 h-12 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center mx-auto shadow-sm">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      
+      <div>
+        <h3 class="text-base font-bold text-zinc-950 dark:text-white">Authenticate Ledger Access</h3>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 flex items-center justify-center gap-1 font-mono text-[11px]">
+          <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+          <span>AES-256 Cloud Encrypted</span>
+        </p>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button id="btn-google-sign-in" onclick="handleGoogleSignIn(event)" class="btn-google-auth w-full">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span id="google-btn-text">Continue with Google</span>
+        </button>
+      </div>
+
+      <div class="relative flex items-center justify-center">
+        <div class="border-t border-zinc-200 dark:border-zinc-800 w-full"></div>
+        <span class="bg-white dark:bg-zinc-900 px-2 text-[10px] uppercase font-mono text-zinc-400 shrink-0">
+          or password credentials
+        </span>
+      </div>
+
+      <!-- EMAIL & PASSWORD AUTH FORM -->
+      <form onsubmit="handleFirebaseEmailAuth(event)" class="space-y-3 text-left text-xs">
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 text-[10px] uppercase font-mono mb-1">Email</label>
+          <input
+            type="email"
+            id="firebase-auth-email"
+            required
+            placeholder="member@domain.com"
+            class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-zinc-500"
+          />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1 font-mono text-[10px]">
+            <label class="block font-bold text-zinc-700 dark:text-zinc-300 uppercase">Password</label>
+            <span id="auth-mode-badge" class="text-emerald-600 font-bold">Sign In</span>
+          </div>
+          <input
+            type="password"
+            id="firebase-auth-password"
+            required
+            placeholder="••••••••"
+            class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-mono text-xs focus:outline-none focus:ring-1 focus:ring-zinc-500"
+          />
+        </div>
+        
+        <button
+          type="submit"
+          id="btn-firebase-email-submit"
+          class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold text-xs btn-tactile shadow-sm flex items-center justify-center gap-1.5"
+        >
+          <i class="fa-solid fa-lock text-[11px]"></i>
+          <span id="email-submit-text">Authenticate</span>
+        </button>
+
+        <div class="text-center pt-1">
+          <button
+            type="button"
+            onclick="toggleFirebaseEmailAuthMode()"
+            id="toggle-auth-mode-btn"
+            class="text-[11px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white underline font-medium"
+          >
+            Create new credentials
+          </button>
+        </div>
+      </form>
+
+      <div class="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
+        <button type="button" onclick="openFirebaseConfigGuide()" class="text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 flex items-center gap-1 font-mono">
+          <i class="fa-solid fa-circle-question"></i> Security Specs
+        </button>
+        <button type="button" onclick="closeModal('modal-auth')" class="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 font-medium">
+          Cancel
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: ADD / EDIT EXPENSE (Strict Anti-AI-Slop Form)                           -->
+  <!-- ============================================================================= -->
+  <div id="modal-expense" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-4">
+    <div class="glass-panel w-full max-w-lg rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden animate-slide-down max-h-[92vh] flex flex-col">
+      
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between shrink-0 bg-white/60 dark:bg-zinc-900/60 backdrop-blur-md">
+        <div>
+          <h3 id="expense-modal-title" class="text-sm sm:text-base font-bold text-zinc-950 dark:text-white">Record Transaction</h3>
+          <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold" id="expense-modal-locked-group-hint">
+            Active Group Ledger
+          </p>
+        </div>
+        <button onclick="closeModal('modal-expense')" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-white">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <form id="expense-form" onsubmit="handleExpenseFormSubmit(event)" class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 text-xs">
+        <input type="hidden" id="expense-edit-id" />
+
+        <!-- Locked Group Header & OCR Trigger -->
+        <div class="p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span class="font-bold text-zinc-900 dark:text-zinc-100" id="expense-locked-group-name">Selected Group</span>
+          </div>
+          <label class="cursor-pointer font-bold text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1.5 text-[11px] btn-tactile">
+            <i class="fa-solid fa-paperclip text-xs"></i>
+            <span>Attach Receipt Photo</span>
+            <input type="file" id="expense-ocr-upload" accept="image/*" class="hidden" onchange="handleReceiptScan(event)" />
+          </label>
+        </div>
+
+        <!-- Natural Language Parser Bar -->
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2">
+          <div class="flex items-center justify-between font-mono text-[10px] text-zinc-500 uppercase">
+            <span>Natural Text / WhatsApp Parser</span>
+            <button type="button" onclick="pasteFromClipboardAndParse()" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+              <i class="fa-regular fa-clipboard"></i> Paste
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="expense-magic-text-input"
+              placeholder="e.g. Dinner 850 by Mayank split equally"
+              class="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-zinc-400 font-medium"
+              onkeydown="if(event.key==='Enter'){event.preventDefault(); parseMagicExpenseText(this.value);}"
+            />
+            <button
+              type="button"
+              onclick="parseMagicExpenseText(document.getElementById('expense-magic-text-input').value)"
+              class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold text-xs shrink-0 btn-tactile"
+            >
+              Parse
+            </button>
+          </div>
+          <div id="expense-magic-feedback" class="hidden text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"></div>
+        </div>
+
+        <!-- Description & Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Description *</label>
+            <input
+              type="text"
+              id="expense-title"
+              required
+              placeholder="e.g. Server Hosting, Team Dinner, Flights"
+              class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 font-semibold"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Category *</label>
+            <select id="expense-category" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 font-semibold"></select>
+          </div>
+        </div>
+
+        <!-- Total Amount & Paid By -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Total Amount (₹) *</label>
+            <input
+              type="number"
+              id="expense-amount"
+              required
+              min="1"
+              step="any"
+              placeholder="0.00"
+              oninput="handleExpenseAmountChange(this.value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-extrabold text-base font-currency focus:outline-none focus:ring-1 focus:ring-zinc-400"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Paid By *</label>
+            <select id="expense-payer" class="w-full px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 font-semibold"></select>
+          </div>
+        </div>
+
+        <!-- Pro Split Modes Tabs -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase">Split Mode:</span>
+            <span id="split-mode-label" class="font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs">Equal</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1 p-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-xl border border-zinc-200 dark:border-zinc-700 text-center font-mono">
+            <button type="button" onclick="setSplitMode('equal')" id="split-tab-equal" class="split-mode-tab active">= Equal</button>
+            <button type="button" onclick="setSplitMode('exact')" id="split-tab-exact" class="split-mode-tab">₹ Exact</button>
+            <button type="button" onclick="setSplitMode('percent')" id="split-tab-percent" class="split-mode-tab">% Percent</button>
+            <button type="button" onclick="setSplitMode('shares')" id="split-tab-shares" class="split-mode-tab">Shares</button>
+          </div>
+
+          <div id="expense-split-members-list" class="mt-2 space-y-1.5 max-h-36 overflow-y-auto p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700"></div>
+          <p id="split-validation-msg" class="text-[10px] text-rose-500 font-bold mt-1 hidden"></p>
+        </div>
+
+        <!-- Date & Notes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Date</label>
+            <input type="date" id="expense-date" required class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Receipt URL (optional)</label>
+            <input type="url" id="expense-receipt" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Notes / Ledger Memo</label>
+          <input type="text" id="expense-notes" placeholder="Invoice reference or expense memo..." class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
+        </div>
+
+        <!-- Privacy & Visibility Toggle -->
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center text-xs shrink-0">
+              <i class="fa-solid fa-lock text-[10px]"></i>
+            </div>
+            <div>
+              <label for="expense-visibility-involved" class="text-xs font-bold text-zinc-900 dark:text-white cursor-pointer select-none">
+                Visible only to involved members
+              </label>
+              <p class="text-[10px] text-zinc-500 dark:text-zinc-400">Strict privacy: only payer and splitting members see this record.</p>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="expense-visibility-involved" class="sr-only peer" checked />
+            <div class="w-9 h-5 bg-zinc-300 dark:bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+          </label>
+        </div>
+
+        <div class="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-end gap-2 shrink-0">
+          <button type="button" onclick="closeModal('modal-expense')" class="px-4 py-2 rounded-xl text-zinc-600 dark:text-zinc-400 font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold btn-tactile shadow-sm">
+            Save Record
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: SETTLE UP (High-Precision Direct UPI Settlement)                       -->
+  <!-- ============================================================================= -->
+  <div id="modal-settle" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden animate-slide-down max-h-[92vh] flex flex-col my-auto">
+      
+      <!-- Fixed Header -->
+      <div class="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between shrink-0 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-sm shadow-sm">
+            <i class="fa-solid fa-handshake"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-zinc-950 dark:text-white">Direct UPI Settlement</h3>
+            <p class="text-[10px] text-zinc-400 font-mono">Peer-to-Peer NPCI Standard</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-settle')" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-white">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Form Body -->
+      <form id="settle-form" onsubmit="handleSettleSubmit(event)" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Recipient Member</label>
+          <select id="settle-to-user" onchange="updateSettleQrPreview()" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-semibold focus:outline-none"></select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Settlement Amount (₹)</label>
+          <input
+            type="number"
+            id="settle-amount"
+            required
+            min="1"
+            step="any"
+            placeholder="0.00"
+            oninput="updateSettleQrPreview()"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-extrabold text-base font-currency"
+          />
+        </div>
+
+        <!-- DIRECT LAUNCH UPI APP BUTTON -->
+        <div class="space-y-1.5 pt-1">
+          <a
+            id="settle-direct-pay-btn"
+            href="#"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 btn-tactile"
+          >
+            <span>Launch UPI App (GPay / PhonePe / Paytm)</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-80"></i>
+          </a>
+        </div>
+
+        <!-- COLLAPSIBLE QR CODE -->
+        <details class="group bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden" open>
+          <summary class="px-3.5 py-2.5 cursor-pointer font-bold text-zinc-700 dark:text-zinc-300 text-xs flex items-center justify-between list-none">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-qrcode text-emerald-500"></i>
+              <span>Scannable Dynamic QR</span>
+            </span>
+            <span id="settle-recipient-upi-badge" class="font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-white dark:bg-zinc-900 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-700">
+              UPI: ...
+            </span>
+          </summary>
+          <div class="p-3 border-t border-zinc-100 dark:border-zinc-700/60 text-center space-y-2 bg-white/40 dark:bg-zinc-900/40">
+            <div id="settle-dynamic-qr-container" class="w-36 h-36 bg-white p-2 rounded-xl border border-zinc-200 shadow-sm flex items-center justify-center mx-auto overflow-hidden"></div>
+            <p class="text-[10px] text-zinc-400">Scan using any bank or payment scanner</p>
+            <button type="button" onclick="copyRecipientUpiId()" class="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 hover:underline flex items-center justify-center gap-1 mx-auto font-mono">
+              <i class="fa-regular fa-copy"></i> Copy UPI ID
+            </button>
+          </div>
+        </details>
+
+        <!-- UTR REF -->
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">
+            Transaction UTR / Reference ID (Optional)
+          </label>
+          <input
+            type="text"
+            id="settle-utr-input"
+            placeholder="12-digit bank reference number"
+            class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-mono text-xs"
+          />
+        </div>
+
+        <div class="p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-[11px] flex items-start gap-2">
+          <i class="fa-solid fa-shield-halved text-emerald-600 mt-0.5 shrink-0 text-sm"></i>
+          <div>
+            <strong class="font-bold text-zinc-900 dark:text-white">Peer Verification Guard:</strong>
+            The recipient will confirm receipt directly in their bank account to clear the debt in the ledger.
+          </div>
+        </div>
+      </form>
+
+      <!-- Footer -->
+      <div class="p-3.5 sm:p-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-end gap-2 shrink-0 bg-zinc-50/80 dark:bg-zinc-900/80 backdrop-blur-md">
+        <button type="button" onclick="closeModal('modal-settle')" class="px-4 py-2 rounded-xl text-zinc-600 dark:text-zinc-400 font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs">
+          Cancel
+        </button>
+        <button type="submit" form="settle-form" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 btn-tactile">
+          Submit for Verification
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: ONBOARDING / SETUP UPI ID                                              -->
+  <!-- ============================================================================= -->
+  <div id="modal-upi-onboard" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-qrcode"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-zinc-950 dark:text-white">Configure Your UPI ID</h3>
+          <p class="text-xs text-zinc-500">Enables automated QR settlement links for your share</p>
+        </div>
+      </div>
+      <form onsubmit="handleUpiOnboardSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">UPI Address *</label>
+          <input
+            type="text"
+            id="onboard-upi-input"
+            required
+            placeholder="e.g. name@okhdfcbank or 9876543210@paytm"
+            class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-mono font-semibold"
+          />
+          <p class="text-[11px] text-zinc-400 mt-1">Directly generates instant GPay / PhonePe / Paytm payment QR codes.</p>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="skipUpiOnboarding()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-500 hover:bg-zinc-100">
+            Skip
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold text-xs btn-tactile">
+            Save UPI ID
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: INVITE MEMBERS                                                         -->
+  <!-- ============================================================================= -->
+  <div id="modal-invite" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-sm sm:text-base font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-emerald-500"></i> Invite Members to Ledger
+        </h3>
+        <button onclick="closeModal('modal-invite')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-zinc-500 uppercase font-mono text-[10px] mb-1">Group Invite Key</label>
+          <div class="flex items-center gap-2">
+            <input type="text" id="invite-modal-key-input" readonly class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-mono font-bold tracking-wider" />
+            <button onclick="copyGroupInviteKey()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold shrink-0 btn-tactile">
+              Copy Key
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-zinc-500 uppercase font-mono text-[10px] mb-1">Direct Shareable Link</label>
+          <div class="flex items-center gap-2">
+            <input type="text" id="invite-modal-link-input" readonly class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-mono text-[11px]" />
+            <button onclick="copyGroupInviteLink()" class="px-3.5 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 text-zinc-800 dark:text-white font-bold shrink-0 btn-tactile">
+              Copy Link
+            </button>
+          </div>
+        </div>
+        <div class="pt-2">
+          <button onclick="shareInviteOnWhatsApp()" class="btn-whatsapp-nudge w-full py-2.5 justify-center rounded-xl text-xs font-bold btn-tactile">
+            <i class="fa-brands fa-whatsapp text-sm"></i> Share via WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: MANAGE MEMBERS                                                         -->
+  <!-- ============================================================================= -->
+  <div id="modal-manage-members" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-lg rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <div>
+          <h3 class="text-base font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-users-gear text-emerald-500"></i> Manage Group Members
+          </h3>
+          <p class="text-[11px] text-zinc-400 font-mono" id="manage-group-name-subtitle">Roster</p>
+        </div>
+        <button onclick="closeModal('modal-manage-members')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-3 bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-200 dark:border-zinc-700 space-y-2 text-xs">
+        <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase">Add Member by Email</label>
+        <div class="flex items-center gap-2">
+          <input
+            type="email"
+            id="manage-add-user-email"
+            placeholder="member@domain.com"
+            class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white text-xs focus:outline-none"
+          />
+          <button onclick="handleAddUserByEmail()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold text-xs shrink-0 btn-tactile">
+            Add
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs" id="manage-members-list-container"></div>
+
+      <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <button onclick="handleLeaveGroup()" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold text-xs border border-rose-200 dark:border-rose-800/60 flex items-center gap-1.5 btn-tactile">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Leave Group</span>
+          </button>
+          <button id="manage-delete-group-btn" onclick="handleDeleteGroup()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs btn-tactile">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Delete Group</span>
+          </button>
+        </div>
+        <button onclick="closeModal('modal-manage-members')" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold text-xs btn-tactile">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: CREATE A GROUP                                                         -->
+  <!-- ============================================================================= -->
+  <div id="modal-group" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-base font-bold text-zinc-950 dark:text-white">Create Group Ledger</h3>
+        <button onclick="closeModal('modal-group')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleCreateGroupSubmit(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Group Title *</label>
+          <input
+            type="text"
+            id="group-name-input"
+            required
+            placeholder="e.g. Goa Trip 2026, Flat 402, Project Alpha"
+            class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-semibold focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Monthly Spending Cap (₹) (Optional)</label>
+          <input
+            type="number"
+            id="group-budget-input"
+            min="0"
+            step="100"
+            placeholder="e.g. 15000"
+            class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-currency"
+          />
+        </div>
+
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Purpose Memo (optional)</label>
+          <input
+            type="text"
+            id="group-desc-input"
+            placeholder="Shared purpose of this ledger..."
+            class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <button type="button" onclick="closeModal('modal-group')" class="px-4 py-2 rounded-xl text-zinc-600 dark:text-zinc-400 font-semibold hover:bg-zinc-100">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold btn-tactile shadow-sm">
+            Initialize Ledger
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: PROFILE & PAYMENT SETTINGS                                             -->
+  <!-- ============================================================================= -->
+  <div id="modal-profile" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-base font-bold text-zinc-950 dark:text-white">Profile & Settlement Identity</h3>
+        <button onclick="closeModal('modal-profile')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleProfileUpdateSubmit(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Full Name</label>
+          <input
+            type="text"
+            id="profile-name-field"
+            required
+            class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-semibold"
+          />
+        </div>
+
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Your Personal UPI ID</label>
+          <input
+            type="text"
+            id="profile-upi-field"
+            placeholder="e.g. name@okhdfcbank or 9876543210@paytm"
+            class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-mono font-semibold"
+          />
+        </div>
+
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Bio</label>
+          <input
+            type="text"
+            id="profile-bio-field"
+            placeholder="ShareWise Member"
+            class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white"
+          />
+        </div>
+
+        <!-- Telegram Bot Sync Card -->
+        <div class="p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-zinc-900 dark:text-white flex items-center gap-1.5 text-xs">
+              <i class="fa-brands fa-telegram text-sky-500 text-sm"></i>
+              <span>Telegram Bot Sync</span>
+            </span>
+            <span id="profile-telegram-status-badge" class="text-[9px] px-2 py-0.5 rounded-full font-mono font-extrabold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+              @sharewiseprojectbot
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+            Connect your Telegram in 1-tap so the bot automatically identifies your account and records expenses with instant UPI QR codes.
+          </p>
+          <div class="pt-1">
+            <a
+              id="profile-telegram-sync-btn"
+              href="https://t.me/sharewiseprojectbot"
+              target="_blank"
+              class="w-full py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold text-xs flex items-center justify-center gap-1.5 btn-tactile"
+            >
+              <i class="fa-solid fa-link text-xs"></i>
+              <span>Connect Telegram Bot</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <button type="button" onclick="closeModal('modal-profile')" class="px-4 py-2 rounded-xl text-zinc-600 dark:text-zinc-400 font-semibold hover:bg-zinc-100">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold btn-tactile">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: WHO PAYS NEXT (Smart Decision Roulette Wheel)                         -->
+  <!-- ============================================================================= -->
+  <div id="modal-roulette" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-4">
+    <div class="canvas-card w-full max-w-md rounded-[28px] border border-[#e2e6de] bg-white shadow-2xl p-6 sm:p-7 space-y-4 animate-slide-down relative max-h-[92vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-[#e2e6de]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-[#ecf1e8] text-[#193c34] flex items-center justify-center text-sm shadow-2xs">
+            <i class="fa-solid fa-dice text-[#f87746]"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-[#193c34] leading-tight">Who Pays Next?</h3>
+            <p class="text-[11px] text-[#6b7a74]">Fair turn selector & roulette wheel</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-roulette')" class="w-8 h-8 rounded-full border border-[#e2e6de] hover:border-[#193c34] flex items-center justify-center text-[#6b7a74] hover:text-[#193c34] transition-colors cursor-pointer" title="Close">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Smart Recommendation Box (Based on who owes the most in ledger) -->
+      <div id="roulette-smart-suggestion" class="p-3.5 rounded-[20px] bg-[#ecf1e8] border border-[#dfe5d5] text-xs text-[#193c34]">
+        <!-- Populated dynamically in openRouletteModal() -->
+      </div>
+
+      <!-- Canvas Wheel Container with Top Pointer -->
+      <div class="relative flex flex-col items-center justify-center py-2">
+        <!-- Top Pointer Indicator (pointing down into the winning slice) -->
+        <div class="absolute -top-1 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none drop-shadow-md">
+          <i class="fa-solid fa-caret-down text-2xl text-[#f87746] -mb-1 animate-bounce"></i>
+        </div>
+
+        <div class="relative p-1.5 rounded-full bg-[#fafaf6] border border-[#e2e6de] shadow-inner">
+          <canvas id="roulette-canvas" width="280" height="280" class="rounded-full shadow-md"></canvas>
+        </div>
+      </div>
+
+      <!-- Result Box -->
+      <div id="roulette-result-box" class="text-center min-h-[44px] flex items-center justify-center">
+        <p class="text-xs text-[#6b7a74] font-medium">Click "Spin the Wheel" to pick a payer!</p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3 pt-2 border-t border-[#e2e6de]">
+        <button type="button" onclick="closeModal('modal-roulette')" class="pill-button-outline flex-1 py-2.5 text-xs cursor-pointer">
+          Close
+        </button>
+        <button id="roulette-spin-btn" type="button" onclick="spinRouletteWheel()" class="pill-button-accent flex-1 py-2.5 text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer">
+          <i class="fa-solid fa-rotate text-xs"></i>
+          <span>Spin the Wheel</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Other Modals (Report, Lightbox, Firebase Guide, etc.) -->
+  <div id="modal-report" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-base font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-flag text-rose-500"></i> Flag for Audit Review
+        </h3>
+        <button onclick="closeModal('modal-report')" class="text-zinc-400 hover:text-white text-base"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleReportSubmit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="report-expense-id" />
+        <div>
+          <label class="block font-bold text-zinc-500 uppercase font-mono text-[10px] mb-1">Reason</label>
+          <select id="report-reason-select" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white">
+            <option value="Incorrect Bill Amount">Incorrect Bill Amount</option>
+            <option value="Personal Expense Charged to Group">Personal Expense Charged to Group</option>
+            <option value="Duplicate Expense Entry">Duplicate Expense Entry</option>
+            <option value="Fake or Missing Receipt Proof">Fake or Missing Receipt Proof</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-zinc-500 uppercase font-mono text-[10px] mb-1">Details</label>
+          <textarea id="report-notes" required rows="3" placeholder="Provide audit details..." class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-report')" class="px-4 py-2 rounded-xl text-zinc-500">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold btn-tactile">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4" onclick="closeModal('modal-lightbox')">
+    <div class="relative max-w-2xl max-h-[85vh] bg-zinc-900 rounded-2xl overflow-hidden shadow-2xl p-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 text-white">
+        <span id="lightbox-caption" class="text-xs font-bold truncate">Receipt Document</span>
+        <button onclick="closeModal('modal-lightbox')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <img id="lightbox-image" src="" alt="Receipt Large View" class="max-h-[70vh] w-auto mx-auto object-contain rounded-xl" />
+    </div>
+  </div>
+
+  <div id="modal-firebase-guide" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-sm font-bold text-zinc-950 dark:text-white">Security & Encryption Architecture</h3>
+        <button onclick="closeModal('modal-firebase-guide')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-600 dark:text-zinc-300">
+        <div class="p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl border border-zinc-200 dark:border-zinc-700 space-y-1">
+          <div class="font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-lock text-emerald-500 text-xs"></i>
+            Cryptographic Integrity
+          </div>
+          <p class="text-[11px] text-zinc-500 pl-5">All ledger states and settlement claims are synchronized over authenticated TLS/AES-256 cloud channels.</p>
+        </div>
+        <div class="p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl border border-zinc-200 dark:border-zinc-700 space-y-1">
+          <div class="font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-qrcode text-emerald-500 text-xs"></i>
+            Non-Custodial Direct UPI Payments
+          </div>
+          <p class="text-[11px] text-zinc-500 pl-5">ShareWise holds zero funds. All settlements occur directly between user bank accounts via NPCI UPI deep links.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+        <button type="button" onclick="closeModal('modal-firebase-guide')" class="px-5 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-xs btn-tactile">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js?v=20261112v1"></script>
+  <script src="js/app.js?v=20261112v1"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        registrations.forEach(function(r) { r.update(); });
+      });
+    }
+  </script>
+</body>
+</html>
