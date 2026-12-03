@@ -783,7 +783,12 @@
           <h3 class="text-base font-bold text-zinc-950 dark:text-white flex items-center gap-2">
             <i class="fa-solid fa-users-gear text-emerald-500"></i> Manage Group Members
           </h3>
-          <p class="text-[11px] text-zinc-400 font-mono" id="manage-group-name-subtitle">Roster</p>
+          <p class="text-[11px] text-zinc-400 font-mono flex items-center gap-1.5">
+            <span id="manage-group-name-subtitle">Roster</span>
+            <button id="manage-rename-group-btn" type="button" onclick="openRenameGroupModal()" class="hidden text-zinc-400 hover:text-emerald-500 transition-colors cursor-pointer" title="Rename Group">
+              <i class="fa-solid fa-pen text-[10px]"></i>
+            </button>
+          </p>
         </div>
         <button onclick="closeModal('modal-manage-members')" class="text-zinc-400 hover:text-white text-base">
           <i class="fa-solid fa-xmark"></i>
@@ -877,6 +882,47 @@
           </button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold btn-tactile shadow-sm">
             Initialize Ledger
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: RENAME A GROUP                                                         -->
+  <!-- ============================================================================= -->
+  <div id="modal-rename-group" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-base font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-[#f87746]"></i>
+          <span>Rename Group Ledger</span>
+        </h3>
+        <button type="button" onclick="closeModal('modal-rename-group')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleRenameGroupSubmit(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="rename-group-id" />
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">New Group Title *</label>
+          <input
+            type="text"
+            id="rename-group-name-input"
+            required
+            maxlength="60"
+            placeholder="Enter new group name..."
+            class="w-full px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-[#193c34]/20"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <button type="button" onclick="closeModal('modal-rename-group')" class="px-4 py-2 rounded-xl text-zinc-600 dark:text-zinc-400 font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold btn-tactile shadow-sm">
+            Save Name
           </button>
         </div>
       </form>

@@ -4,6 +4,23 @@ window.handleSelectGroupFromGate = function(groupId) {
     selectGroup(groupId);
   }
 };
+
+function escapeHTML(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isGroupAdmin(group, user) {
+  if (!group || !user) return false;
+  if (!Array.isArray(group.admins) || group.admins.length === 0) {
+    return !group.createdBy || group.createdBy === user.id;
+  }
+  return group.admins.includes(user.id) || group.createdBy === user.id;
+}
 /**
  * ShareWise - Group Expense Sharing Platform
  * Main Application Logic
@@ -476,7 +493,7 @@ function updateUserInterfaceHeader() {
     if (AppState.selectedGroupId && user) {
       const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
       if (activeGroup) {
-        const isGrpAdmin = (activeGroup.admins || []).includes(user.id) || activeGroup.createdBy === user.id;
+        const isGrpAdmin = isGroupAdmin(activeGroup, user);
         actionsContainer.innerHTML = `
           <button onclick="handleLeaveGroup()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold text-xs text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition-colors shrink-0" title="Leave this group">
             <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
@@ -576,7 +593,7 @@ function renderMobileMenuContent() {
 
   const user = AppState.currentUser;
   const activeGroup = AppState.selectedGroupId ? AppState.groups.find(g => g.id === AppState.selectedGroupId) : null;
-  const isGrpAdmin = user && activeGroup && ((activeGroup.admins || []).includes(user.id) || activeGroup.createdBy === user.id);
+  const isGrpAdmin = isGroupAdmin(activeGroup, user);
   const myGroups = user ? (AppState.groups || []).filter(g => (g.members || []).includes(user.id)) : [];
 
   let html = '';
@@ -643,6 +660,13 @@ function renderMobileMenuContent() {
         </div>
 
         <div class="space-y-1 pt-1">
+          ${isGrpAdmin ? `
+            <button onclick="closeMobileMenu(); openRenameGroupModal('${activeGroup.id}');" class="w-full p-2 rounded-xl text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-zinc-800 font-semibold text-xs flex items-center gap-2.5 transition-colors">
+              <i class="fa-solid fa-pen-to-square text-[#f87746] text-sm w-5 text-center"></i>
+              <span>Rename Group</span>
+            </button>
+          ` : ''}
+
           <button onclick="closeMobileMenu(); openInviteModal();" class="w-full p-2 rounded-xl text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-zinc-800 font-semibold text-xs flex items-center gap-2.5 transition-colors">
             <i class="fa-solid fa-user-plus text-emerald-500 text-sm w-5 text-center"></i>
             <span>Invite Members (Share Code)</span>
@@ -1208,22 +1232,34 @@ function getGroupGateHTML() {
                 </div>
 
                 <div>
-                  <h3 class="font-bold text-base text-[#193c34] tracking-tight">${grp.name}</h3>
-                  <p class="text-xs text-[#6b7a74] line-clamp-1 mt-0.5">${grp.description || 'Shared expense pool'}</p>
+                  <h3 class="font-bold text-base text-[#193c34] tracking-tight">${escapeHTML(grp.name)}</h3>
+                  <p class="text-xs text-[#6b7a74] line-clamp-1 mt-0.5">${escapeHTML(grp.description || 'Shared expense pool')}</p>
                 </div>
 
                 <div class="pt-3 border-t border-[#e2e6de] flex items-center justify-between text-xs font-mono">
                   <span class="text-[#6b7a74] flex items-center gap-1">
                     <i class="fa-solid fa-users text-[10px]"></i> ${memberCount} members
                   </span>
-                  <button
-                    type="button"
-                    onclick="event.stopPropagation(); selectGroup('${grp.id}')"
-                    class="font-bold text-[#193c34] hover:text-[#f87746] flex items-center gap-1 transition-colors cursor-pointer"
-                  >
-                    <span>Open</span>
-                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                  </button>
+                  <div class="flex items-center gap-3">
+                    ${isGroupAdmin(grp, curUser) ? `
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); openRenameGroupModal('${grp.id}')"
+                        class="text-[#6b7a74] hover:text-[#f87746] transition-colors cursor-pointer"
+                        title="Rename Group"
+                      >
+                        <i class="fa-solid fa-pen text-[11px]"></i>
+                      </button>
+                    ` : ''}
+                    <button
+                      type="button"
+                      onclick="event.stopPropagation(); selectGroup('${grp.id}')"
+                      class="font-bold text-[#193c34] hover:text-[#f87746] flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <span>Open</span>
+                      <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
             `;
@@ -1300,7 +1336,7 @@ function getDashboardHTML() {
   }
 
   const curUser = AppState.currentUser;
-  const isGrpAdmin = curUser && ((activeGroup.admins || []).includes(curUser.id) || activeGroup.createdBy === curUser.id);
+  const isGrpAdmin = isGroupAdmin(activeGroup, curUser);
   const balances = calculateUserBalances(activeGroup.id);
   const pairwiseDebts = calculatePairwiseDebts(activeGroup.id);
   const groupExpenses = sortExpensesLatestFirst(
@@ -1574,8 +1610,18 @@ function getDashboardHTML() {
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h1 class="text-xl sm:text-2xl font-bold text-[#193c34] tracking-tight">
-                  ${activeGroup.name}
+                  ${escapeHTML(activeGroup.name)}
                 </h1>
+                ${isGrpAdmin ? `
+                  <button
+                    type="button"
+                    onclick="SoundFX.playClick(); openRenameGroupModal('${activeGroup.id}')"
+                    class="w-7 h-7 rounded-full border border-[#e2e6de] bg-white hover:border-[#f87746] text-[#6b7a74] hover:text-[#f87746] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    title="Rename Group"
+                  >
+                    <i class="fa-solid fa-pen text-[10px]"></i>
+                  </button>
+                ` : ''}
                 <span class="pill-badge text-[10px]">
                   <i class="fa-solid fa-users text-[10px]"></i> ${(activeGroup.members || []).length} members
                 </span>
@@ -1610,6 +1656,11 @@ function getDashboardHTML() {
                 <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
               </button>
               <div id="group-options-menu" class="hidden absolute right-0 top-full mt-2 w-48 rounded-[20px] bg-white border border-[#e2e6de] shadow-xl py-1.5 z-50 animate-fade-in text-xs">
+                ${isGrpAdmin ? `
+                  <button onclick="closeGroupOptionsMenu(); openRenameGroupModal('${activeGroup.id}')" class="w-full text-left px-4 py-2 hover:bg-[#fafaf6] text-[#193c34] flex items-center gap-2 font-medium">
+                    <i class="fa-solid fa-pen-to-square text-[#f87746]"></i> Rename Group
+                  </button>
+                ` : ''}
                 <button onclick="closeGroupOptionsMenu(); exportGroupExpensesCSV('${activeGroup.id}')" class="w-full text-left px-4 py-2 hover:bg-[#fafaf6] text-[#193c34] flex items-center gap-2 font-medium">
                   <i class="fa-solid fa-file-csv text-[#6b7a74]"></i> Export CSV
                 </button>
@@ -2971,6 +3022,7 @@ function handleCreateGroupSubmit(e) {
     description: desc,
     members: selectedMembers,
     admins: [AppState.currentUser.id],
+    createdBy: AppState.currentUser.id,
     inviteCode,
     inviteKey: inviteCode,
     currency: '₹',
@@ -3116,11 +3168,16 @@ function openManageMembersModal() {
   const emailInput = document.getElementById('manage-add-user-email');
   if (emailInput) emailInput.value = '';
 
-  const isGrpAdmin = AppState.currentUser && ((activeGroup.admins || []).includes(AppState.currentUser.id) || activeGroup.createdBy === AppState.currentUser.id);
+  const isGrpAdmin = isGroupAdmin(activeGroup, AppState.currentUser);
   const delBtn = document.getElementById('manage-delete-group-btn');
   if (delBtn) {
     if (isGrpAdmin) delBtn.classList.remove('hidden');
     else delBtn.classList.add('hidden');
+  }
+  const renameBtn = document.getElementById('manage-rename-group-btn');
+  if (renameBtn) {
+    if (isGrpAdmin) renameBtn.classList.remove('hidden');
+    else renameBtn.classList.add('hidden');
   }
 
   renderManageMembersList();
@@ -3336,6 +3393,83 @@ function handleDeleteGroup(targetGroupId) {
   }
 
   showToast(`Group "${groupName}" and all its records were deleted.`, 'info');
+  renderApp();
+}
+
+// Rename Group (Admin Only)
+function openRenameGroupModal(targetGroupId) {
+  const groupId = targetGroupId || AppState.selectedGroupId;
+  const group = (AppState.groups || []).find(g => g.id === groupId);
+  if (!group || !AppState.currentUser) return;
+
+  if (!isGroupAdmin(group, AppState.currentUser)) {
+    showToast('Only group admins have permission to rename this group.', 'error');
+    return;
+  }
+
+  const idInput = document.getElementById('rename-group-id');
+  const nameInput = document.getElementById('rename-group-name-input');
+  if (idInput) idInput.value = group.id;
+  if (nameInput) nameInput.value = group.name || '';
+
+  openModal('modal-rename-group');
+  if (nameInput) {
+    setTimeout(() => {
+      nameInput.focus();
+      nameInput.select();
+    }, 60);
+  }
+}
+
+function handleRenameGroupSubmit(e) {
+  e.preventDefault();
+  if (!AppState.currentUser) return;
+
+  const groupId = (document.getElementById('rename-group-id') || {}).value;
+  const nameInput = document.getElementById('rename-group-name-input');
+  const newName = nameInput ? nameInput.value.trim() : '';
+
+  if (!newName) {
+    showToast('Please enter a valid group name.', 'warning');
+    return;
+  }
+
+  const group = (AppState.groups || []).find(g => g.id === groupId);
+  if (!group) {
+    showToast('Group not found.', 'error');
+    closeModal('modal-rename-group');
+    return;
+  }
+
+  if (!isGroupAdmin(group, AppState.currentUser)) {
+    showToast('Only group admins have permission to rename this group.', 'error');
+    closeModal('modal-rename-group');
+    return;
+  }
+
+  const oldName = group.name || 'Group';
+  if (newName === oldName) {
+    closeModal('modal-rename-group');
+    showToast('Group name unchanged.', 'info');
+    return;
+  }
+
+  group.name = newName;
+  group.updatedAt = new Date().toISOString();
+
+  saveData('groups');
+  if (DataStore.isCloudConnected) {
+    DataStore.saveToFirestore(FIRESTORE_COLLECTIONS.GROUPS, group);
+  }
+
+  const manageSubtitle = document.getElementById('manage-group-name-subtitle');
+  if (manageSubtitle && AppState.selectedGroupId === group.id) {
+    manageSubtitle.textContent = `Managing members of "${newName}"`;
+  }
+
+  logAction('RENAME_GROUP', `Renamed group "${oldName}" to "${newName}"`);
+  closeModal('modal-rename-group');
+  showToast(`Group renamed to "${newName}"!`, 'success');
   renderApp();
 }
 
