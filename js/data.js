@@ -136,12 +136,6 @@ class DataStore {
         this.auth = firebase.auth();
         try {
           this.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-          // If no user is logged in, attempt anonymous auth fallback if enabled
-          if (!this.auth.currentUser) {
-            this.auth.signInAnonymously().catch(aErr => {
-              // Expected if Anonymous provider is not enabled in Firebase Console
-            });
-          }
         } catch (persErr) {
           console.warn("Auth persistence notice:", persErr);
         }
@@ -172,8 +166,21 @@ class DataStore {
   }
 
   static activeListeners = [];
+  static chatListeners = [];
+
+  static clearChatListeners() {
+    if (Array.isArray(this.chatListeners)) {
+      this.chatListeners.forEach(unsub => {
+        try {
+          if (typeof unsub === 'function') unsub();
+        } catch (e) {}
+      });
+    }
+    this.chatListeners = [];
+  }
 
   static clearListeners() {
+    this.clearChatListeners();
     if (Array.isArray(this.activeListeners)) {
       this.activeListeners.forEach(unsub => {
         try {
@@ -359,6 +366,7 @@ class DataStore {
 
   static syncGroupChats(groupId, onUpdateCallback) {
     if (!this.firestore || !groupId) return;
+    this.clearChatListeners();
     const unsubChats = this.firestore.collection(FIRESTORE_COLLECTIONS.CHATS)
       .where('groupId', '==', groupId)
       .onSnapshot((snapshot) => {
@@ -376,7 +384,57 @@ class DataStore {
           if (onUpdateCallback) onUpdateCallback('chats');
         }
       }, (err) => console.warn("Scoped chats sync notice:", err.message));
-    this.activeListeners.push(unsubChats);
+    this.chatListeners.push(unsubChats);
+  }
+
+  static async findGroupByInviteKey(rawCode) {
+    if (!this.firestore || !rawCode) return null;
+    const cleanCode = String(rawCode).trim().toUpperCase();
+    try {
+      let snap = await this.firestore.collection(FIRESTORE_COLLECTIONS.GROUPS)
+        .where('inviteCode', '==', cleanCode)
+        .limit(1)
+        .get();
+      if (snap.empty) {
+        snap = await this.firestore.collection(FIRESTORE_COLLECTIONS.GROUPS)
+          .where('inviteKey', '==', cleanCode)
+          .limit(1)
+          .get();
+      }
+      if (!snap.empty) {
+        const doc = snap.docs[0];
+        const grp = doc.data() || {};
+        if (!grp.id) grp.id = doc.id;
+        return grp;
+      }
+    } catch (e) {
+      console.warn('Invite key lookup notice:', e.message);
+    }
+    return null;
+  }
+
+  static async findUserByEmail(rawEmail) {
+    if (!this.firestore || !rawEmail) return null;
+    const trimmed = String(rawEmail).trim();
+    const lower = trimmed.toLowerCase();
+    const candidates = trimmed === lower ? [lower] : [lower, trimmed];
+    for (const candidate of candidates) {
+      try {
+        const snap = await this.firestore.collection(FIRESTORE_COLLECTIONS.USERS)
+          .where('email', '==', candidate)
+          .limit(1)
+          .get();
+        if (!snap.empty) {
+          const userData = snap.docs[0].data() || {};
+          if (!userData.id) userData.id = snap.docs[0].id;
+          this.upsertUserToState(userData);
+          return userData;
+        }
+      } catch (e) {
+        console.warn('User email lookup notice:', e.message);
+      }
+    }
+    return null;
   }
 
   /**

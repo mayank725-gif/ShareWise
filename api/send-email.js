@@ -129,8 +129,9 @@ module.exports = async (req, res) => {
       }
     });
 
-    // Sanitized Sender Name (Real human sender name with platform attribution)
-    const effectiveSenderName = 'Mayank Jindal via ShareWise';
+    // Sanitized Sender Name (uses current senderName or ShareWise fallback)
+    const rawSender = String(senderName || 'ShareWise').replace(/["\r\n<>]/g, '').trim() || 'ShareWise';
+    const effectiveSenderName = rawSender.includes('ShareWise') ? rawSender : `${rawSender} via ShareWise`;
 
     // Clean subject line: strip spam-triggering tags and raw currency symbols
     const cleanSubject = String(subject || '')

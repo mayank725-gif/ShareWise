@@ -69,31 +69,6 @@
 
   <!-- Custom High-Precision Stylesheet -->
   <link rel="stylesheet" href="css/styles.css?v=20261112v1" />
-
-  <!-- Commercial Anti-Inspect & Security Protection -->
-  <script>
-    (function() {
-      document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; }, false);
-      document.addEventListener('keydown', function(e) {
-        if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); e.stopPropagation(); return false; }
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (['I','i','J','j','C','c'].includes(e.key) || [73, 74, 67].includes(e.keyCode))) {
-          e.preventDefault(); e.stopPropagation(); return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && (e.key === 'u' || e.key === 'U' || e.keyCode === 85)) {
-          e.preventDefault(); e.stopPropagation(); return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.keyCode === 83)) {
-          e.preventDefault(); e.stopPropagation(); return false;
-        }
-      }, true);
-      if (typeof window !== 'undefined' && window.console) {
-        window.console.log = function() {};
-        window.console.debug = function() {};
-        window.console.info = function() {};
-        window.console.dir = function() {};
-      }
-    })();
-  </script>
 </head>
 <body class="bg-[#fafaf6] text-[#193c34] min-h-screen flex flex-col font-sans transition-colors duration-200 relative selection:bg-[#f87746]/20 selection:text-[#193c34]">
 
@@ -221,23 +196,23 @@
   <!-- ============================================================================= -->
   <!-- MOBILE BOTTOM NAVIGATION BAR (Mobile Only)                                    -->
   <!-- ============================================================================= -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-zinc-800 px-4 py-2 flex md:hidden items-center justify-around text-xs shadow-xl">
-    <button onclick="switchTab('dashboard')" class="flex flex-col items-center gap-0.5 text-zinc-900 dark:text-white font-bold">
-      <i class="fa-solid fa-chart-pie text-sm text-emerald-500"></i>
+  <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-zinc-800 px-4 py-2 hidden md:hidden items-center justify-around text-xs shadow-xl">
+    <button data-mobile-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[#193c34] dark:text-white font-bold">
+      <i class="fa-solid fa-chart-pie text-sm text-[#f87746]"></i>
       <span class="text-[10px]">Overview</span>
     </button>
-    <button onclick="switchTab('expenses')" class="flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+    <button data-mobile-tab="expenses" onclick="switchTab('expenses')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
       <i class="fa-solid fa-receipt text-sm"></i>
       <span class="text-[10px]">Expenses</span>
     </button>
-    <button onclick="openAddExpenseModal()" class="w-11 h-11 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shadow-lg -mt-5 btn-tactile">
+    <button onclick="openAddExpenseModal()" class="w-11 h-11 rounded-2xl bg-[#f87746] text-white flex items-center justify-center shadow-lg -mt-5 btn-tactile" title="Record Expense">
       <i class="fa-solid fa-plus text-sm"></i>
     </button>
-    <button onclick="switchTab('chat')" class="flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+    <button data-mobile-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
       <i class="fa-solid fa-comments text-sm"></i>
       <span class="text-[10px]">Chat</span>
     </button>
-    <button onclick="returnToGroupGate()" class="flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+    <button data-mobile-tab="group_gate" onclick="returnToGroupGate()" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
       <i class="fa-solid fa-layer-group text-sm"></i>
       <span class="text-[10px]">Groups</span>
     </button>
@@ -542,8 +517,8 @@
             <input type="date" id="expense-date" required class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
           </div>
           <div>
-            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Receipt URL (optional)</label>
-            <input type="url" id="expense-receipt" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
+            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Receipt URL or Attached Photo (optional)</label>
+            <input type="text" id="expense-receipt" placeholder="https://... or attach photo above" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
           </div>
         </div>
 
@@ -1135,6 +1110,70 @@
       </div>
       <div class="flex items-center justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
         <button type="button" onclick="closeModal('modal-firebase-guide')" class="px-5 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-xs btn-tactile">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: FALLBACK ACCOUNT SIGN-IN PROMPT                                        -->
+  <!-- ============================================================================= -->
+  <div id="modal-google-prompt" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-sm rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-sm font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-check text-emerald-500"></i> Quick Account Sign-In
+        </h3>
+        <button type="button" onclick="closeModal('modal-google-prompt')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+        Google popup sign-in was unavailable on this origin. Enter your name and email below to continue with your ledger profile.
+      </p>
+
+      <div id="google-custom-account-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Full Name *</label>
+          <input type="text" id="google-custom-name-input" placeholder="e.g. Harshpreet" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-semibold" />
+        </div>
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Email Address *</label>
+          <input type="email" id="google-custom-email-input" placeholder="you@gmail.com" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-semibold" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <button type="button" onclick="closeModal('modal-google-prompt')" class="px-4 py-2 rounded-xl text-zinc-500 font-semibold">Cancel</button>
+          <button type="button" onclick="submitCustomGoogleAccount()" class="px-5 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold btn-tactile">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: PWA INSTALL GUIDE (iOS / Desktop Fallback)                             -->
+  <!-- ============================================================================= -->
+  <div id="modal-pwa-install-guide" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-sm font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-mobile-screen-button text-emerald-500"></i> Install ShareWise App
+        </h3>
+        <button type="button" onclick="closeModal('modal-pwa-install-guide')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-600 dark:text-zinc-300">
+        <div class="p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl border border-zinc-200 dark:border-zinc-700 space-y-1">
+          <div class="font-bold text-zinc-900 dark:text-white">iPhone / iPad (Safari)</div>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Tap the <strong>Share</strong> icon (<i class="fa-solid fa-arrow-up-from-bracket"></i>) at the bottom of Safari, then select <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl border border-zinc-200 dark:border-zinc-700 space-y-1">
+          <div class="font-bold text-zinc-900 dark:text-white">Android / Desktop (Chrome or Edge)</div>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Open the browser menu (<strong>⋮</strong>) and click <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+        <button type="button" onclick="closeModal('modal-pwa-install-guide')" class="px-5 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-xs btn-tactile">Got It</button>
       </div>
     </div>
   </div>

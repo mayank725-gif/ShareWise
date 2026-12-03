@@ -736,31 +736,6 @@ html.dark #group-options-menu button:hover {
 }
 
 </style>
-
-  <!-- Commercial Anti-Inspect & Security Protection -->
-  <script>
-    (function() {
-      document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; }, false);
-      document.addEventListener('keydown', function(e) {
-        if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); e.stopPropagation(); return false; }
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (['I','i','J','j','C','c'].includes(e.key) || [73, 74, 67].includes(e.keyCode))) {
-          e.preventDefault(); e.stopPropagation(); return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && (e.key === 'u' || e.key === 'U' || e.keyCode === 85)) {
-          e.preventDefault(); e.stopPropagation(); return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.keyCode === 83)) {
-          e.preventDefault(); e.stopPropagation(); return false;
-        }
-      }, true);
-      if (typeof window !== 'undefined' && window.console) {
-        window.console.log = function() {};
-        window.console.debug = function() {};
-        window.console.info = function() {};
-        window.console.dir = function() {};
-      }
-    })();
-  </script>
 </head>
 <body class="bg-[#fafaf6] text-[#193c34] min-h-screen flex flex-col font-sans transition-colors duration-200 relative selection:bg-[#f87746]/20 selection:text-[#193c34]">
 
@@ -888,23 +863,23 @@ html.dark #group-options-menu button:hover {
   <!-- ============================================================================= -->
   <!-- MOBILE BOTTOM NAVIGATION BAR (Mobile Only)                                    -->
   <!-- ============================================================================= -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-zinc-800 px-4 py-2 flex md:hidden items-center justify-around text-xs shadow-xl">
-    <button onclick="switchTab('dashboard')" class="flex flex-col items-center gap-0.5 text-zinc-900 dark:text-white font-bold">
-      <i class="fa-solid fa-chart-pie text-sm text-emerald-500"></i>
+  <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-zinc-800 px-4 py-2 hidden md:hidden items-center justify-around text-xs shadow-xl">
+    <button data-mobile-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[#193c34] dark:text-white font-bold">
+      <i class="fa-solid fa-chart-pie text-sm text-[#f87746]"></i>
       <span class="text-[10px]">Overview</span>
     </button>
-    <button onclick="switchTab('expenses')" class="flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+    <button data-mobile-tab="expenses" onclick="switchTab('expenses')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
       <i class="fa-solid fa-receipt text-sm"></i>
       <span class="text-[10px]">Expenses</span>
     </button>
-    <button onclick="openAddExpenseModal()" class="w-11 h-11 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shadow-lg -mt-5 btn-tactile">
+    <button onclick="openAddExpenseModal()" class="w-11 h-11 rounded-2xl bg-[#f87746] text-white flex items-center justify-center shadow-lg -mt-5 btn-tactile" title="Record Expense">
       <i class="fa-solid fa-plus text-sm"></i>
     </button>
-    <button onclick="switchTab('chat')" class="flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+    <button data-mobile-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
       <i class="fa-solid fa-comments text-sm"></i>
       <span class="text-[10px]">Chat</span>
     </button>
-    <button onclick="returnToGroupGate()" class="flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+    <button data-mobile-tab="group_gate" onclick="returnToGroupGate()" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
       <i class="fa-solid fa-layer-group text-sm"></i>
       <span class="text-[10px]">Groups</span>
     </button>
@@ -1209,8 +1184,8 @@ html.dark #group-options-menu button:hover {
             <input type="date" id="expense-date" required class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
           </div>
           <div>
-            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Receipt URL (optional)</label>
-            <input type="url" id="expense-receipt" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
+            <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Receipt URL or Attached Photo (optional)</label>
+            <input type="text" id="expense-receipt" placeholder="https://... or attach photo above" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
           </div>
         </div>
 
@@ -1806,6 +1781,70 @@ html.dark #group-options-menu button:hover {
     </div>
   </div>
 
+  <!-- ============================================================================= -->
+  <!-- MODAL: FALLBACK ACCOUNT SIGN-IN PROMPT                                        -->
+  <!-- ============================================================================= -->
+  <div id="modal-google-prompt" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-sm rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-sm font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-check text-emerald-500"></i> Quick Account Sign-In
+        </h3>
+        <button type="button" onclick="closeModal('modal-google-prompt')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+        Google popup sign-in was unavailable on this origin. Enter your name and email below to continue with your ledger profile.
+      </p>
+
+      <div id="google-custom-account-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Full Name *</label>
+          <input type="text" id="google-custom-name-input" placeholder="e.g. Harshpreet" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-semibold" />
+        </div>
+        <div>
+          <label class="block font-bold text-zinc-700 dark:text-zinc-300 font-mono text-[10px] uppercase mb-1">Email Address *</label>
+          <input type="email" id="google-custom-email-input" placeholder="you@gmail.com" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white font-semibold" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <button type="button" onclick="closeModal('modal-google-prompt')" class="px-4 py-2 rounded-xl text-zinc-500 font-semibold">Cancel</button>
+          <button type="button" onclick="submitCustomGoogleAccount()" class="px-5 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold btn-tactile">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================================= -->
+  <!-- MODAL: PWA INSTALL GUIDE (iOS / Desktop Fallback)                             -->
+  <!-- ============================================================================= -->
+  <div id="modal-pwa-install-guide" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4 animate-slide-down">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 class="text-sm font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-mobile-screen-button text-emerald-500"></i> Install ShareWise App
+        </h3>
+        <button type="button" onclick="closeModal('modal-pwa-install-guide')" class="text-zinc-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-600 dark:text-zinc-300">
+        <div class="p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl border border-zinc-200 dark:border-zinc-700 space-y-1">
+          <div class="font-bold text-zinc-900 dark:text-white">iPhone / iPad (Safari)</div>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Tap the <strong>Share</strong> icon (<i class="fa-solid fa-arrow-up-from-bracket"></i>) at the bottom of Safari, then select <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl border border-zinc-200 dark:border-zinc-700 space-y-1">
+          <div class="font-bold text-zinc-900 dark:text-white">Android / Desktop (Chrome or Edge)</div>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Open the browser menu (<strong>⋮</strong>) and click <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+        <button type="button" onclick="closeModal('modal-pwa-install-guide')" class="px-5 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-xs btn-tactile">Got It</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script>
 /**
@@ -1946,12 +1985,6 @@ class DataStore {
         this.auth = firebase.auth();
         try {
           this.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-          // If no user is logged in, attempt anonymous auth fallback if enabled
-          if (!this.auth.currentUser) {
-            this.auth.signInAnonymously().catch(aErr => {
-              // Expected if Anonymous provider is not enabled in Firebase Console
-            });
-          }
         } catch (persErr) {
           console.warn("Auth persistence notice:", persErr);
         }
@@ -1982,8 +2015,21 @@ class DataStore {
   }
 
   static activeListeners = [];
+  static chatListeners = [];
+
+  static clearChatListeners() {
+    if (Array.isArray(this.chatListeners)) {
+      this.chatListeners.forEach(unsub => {
+        try {
+          if (typeof unsub === 'function') unsub();
+        } catch (e) {}
+      });
+    }
+    this.chatListeners = [];
+  }
 
   static clearListeners() {
+    this.clearChatListeners();
     if (Array.isArray(this.activeListeners)) {
       this.activeListeners.forEach(unsub => {
         try {
@@ -2169,6 +2215,7 @@ class DataStore {
 
   static syncGroupChats(groupId, onUpdateCallback) {
     if (!this.firestore || !groupId) return;
+    this.clearChatListeners();
     const unsubChats = this.firestore.collection(FIRESTORE_COLLECTIONS.CHATS)
       .where('groupId', '==', groupId)
       .onSnapshot((snapshot) => {
@@ -2186,7 +2233,57 @@ class DataStore {
           if (onUpdateCallback) onUpdateCallback('chats');
         }
       }, (err) => console.warn("Scoped chats sync notice:", err.message));
-    this.activeListeners.push(unsubChats);
+    this.chatListeners.push(unsubChats);
+  }
+
+  static async findGroupByInviteKey(rawCode) {
+    if (!this.firestore || !rawCode) return null;
+    const cleanCode = String(rawCode).trim().toUpperCase();
+    try {
+      let snap = await this.firestore.collection(FIRESTORE_COLLECTIONS.GROUPS)
+        .where('inviteCode', '==', cleanCode)
+        .limit(1)
+        .get();
+      if (snap.empty) {
+        snap = await this.firestore.collection(FIRESTORE_COLLECTIONS.GROUPS)
+          .where('inviteKey', '==', cleanCode)
+          .limit(1)
+          .get();
+      }
+      if (!snap.empty) {
+        const doc = snap.docs[0];
+        const grp = doc.data() || {};
+        if (!grp.id) grp.id = doc.id;
+        return grp;
+      }
+    } catch (e) {
+      console.warn('Invite key lookup notice:', e.message);
+    }
+    return null;
+  }
+
+  static async findUserByEmail(rawEmail) {
+    if (!this.firestore || !rawEmail) return null;
+    const trimmed = String(rawEmail).trim();
+    const lower = trimmed.toLowerCase();
+    const candidates = trimmed === lower ? [lower] : [lower, trimmed];
+    for (const candidate of candidates) {
+      try {
+        const snap = await this.firestore.collection(FIRESTORE_COLLECTIONS.USERS)
+          .where('email', '==', candidate)
+          .limit(1)
+          .get();
+        if (!snap.empty) {
+          const userData = snap.docs[0].data() || {};
+          if (!userData.id) userData.id = snap.docs[0].id;
+          this.upsertUserToState(userData);
+          return userData;
+        }
+      } catch (e) {
+        console.warn('User email lookup notice:', e.message);
+      }
+    }
+    return null;
   }
 
   /**
@@ -2508,7 +2605,8 @@ const AppState = {
   searchQuery: '',
   filterCategory: 'all',
   sortBy: 'date-desc',
-  showCertaintyDetails: false
+  showCertaintyDetails: false,
+  uncheckedSplitMembers: []
 };
 
 // =============================================================================
@@ -2593,7 +2691,7 @@ function showToast(message, type = 'success', duration = 3000) {
   toast.className = `toast px-5 py-3 rounded-full flex items-center gap-3 text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 shadow-lg ${bgColors[type] || bgColors.info}`;
   toast.innerHTML = `
     <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
-    <span class="tracking-tight">${message}</span>
+    <span class="tracking-tight">${escapeHTML(message)}</span>
   `;
 
   container.appendChild(toast);
@@ -2798,9 +2896,20 @@ function handleUrlParameters() {
     const payAmount = params.get('amount');
     const payTo = params.get('to');
 
-    // 1. Direct Invite Link handler (?join=CODE)
-    if (joinCode) {
-      setTimeout(() => handleJoinWithKey(joinCode), 300);
+    // 1. Direct Invite Link handler (?join=CODE or pending post-login join)
+    const pendingJoin = sessionStorage.getItem('sharewise_pending_join');
+    const effectiveJoinCode = joinCode || pendingJoin;
+    if (effectiveJoinCode) {
+      if (!AppState.currentUser) {
+        sessionStorage.setItem('sharewise_pending_join', effectiveJoinCode);
+        setTimeout(() => {
+          showToast('Sign in to automatically join the invited group.', 'info', 4000);
+          openAuthModal();
+        }, 300);
+        return;
+      }
+      sessionStorage.removeItem('sharewise_pending_join');
+      setTimeout(() => handleJoinWithKey(effectiveJoinCode), 300);
       return;
     }
 
@@ -2880,6 +2989,7 @@ function updateUserInterfaceHeader() {
     if (avatarEl) avatarEl.src = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80';
     if (authHeaderText) authHeaderText.textContent = 'Login';
     if (groupPill) groupPill.classList.add('hidden');
+    updateNavTabButtons();
     return;
   }
 
@@ -2889,7 +2999,7 @@ function updateUserInterfaceHeader() {
       upiBadgeEl.textContent = `UPI: ${user.upiId}`;
       upiBadgeEl.className = 'text-[9px] font-mono text-emerald-600 dark:text-emerald-400 truncate max-w-[110px] font-bold';
     } else {
-      upiBadgeEl.textContent = 'Add UPI ID &rarr;';
+      upiBadgeEl.textContent = 'Add UPI ID →';
       upiBadgeEl.className = 'text-[9px] font-mono text-amber-500 underline truncate max-w-[110px] font-bold';
     }
   }
@@ -2906,33 +3016,14 @@ function updateUserInterfaceHeader() {
       let optionsHtml = `<option value="gate" ${!AppState.selectedGroupId ? 'selected' : ''}>All Groups</option>`;
       myGroups.forEach(g => {
         const isSel = AppState.selectedGroupId === g.id;
-        optionsHtml += `<option value="${g.id}" ${isSel ? 'selected' : ''}>${g.name}</option>`;
+        optionsHtml += `<option value="${g.id}" ${isSel ? 'selected' : ''}>${escapeHTML(g.name)}</option>`;
       });
       groupSelect.innerHTML = optionsHtml;
       groupPill.classList.remove('hidden');
     }
   }
 
-  // Toggle Header Nav Tabs visibility based on active group (Desktop only >=768px: hidden md:flex)
-  const navTabs = document.getElementById('header-nav-tabs');
-  if (navTabs) {
-    const isDesktop = window.innerWidth >= 768;
-    if (AppState.selectedGroupId && isDesktop) {
-      navTabs.style.display = 'flex';
-      navTabs.className = 'header-desktop-tabs hidden md:flex items-center bg-[#ecf1e8] p-1 rounded-full border border-[#dfe5d5] shrink-0';
-      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        const isTarget = btn.dataset.tab === AppState.activeTab;
-        if (isTarget) {
-          btn.className = 'nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-[#193c34] shadow-xs';
-        } else {
-          btn.className = 'nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-[#6b7a74] hover:text-[#193c34]';
-        }
-      });
-    } else {
-      navTabs.style.display = 'none';
-      navTabs.className = 'header-desktop-tabs hidden';
-    }
-  }
+  updateNavTabButtons();
 
   // Populate Header Group Actions (Leave / Delete Group)
   const actionsContainer = document.getElementById('header-group-actions-container');
@@ -3155,7 +3246,7 @@ function renderMobileMenuContent() {
           <span>Active Ledgers</span>
         </button>
 
-        <button onclick="closeMobileMenu(); openModal('modal-group');" class="btn-tactile w-full p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+        <button onclick="closeMobileMenu(); openCreateGroupModal();" class="btn-tactile w-full p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
           <i class="fa-solid fa-plus text-xs"></i>
           <span>Create New Ledger</span>
         </button>
@@ -3178,11 +3269,6 @@ function renderMobileMenuContent() {
         <span>Bank-Grade Security</span>
       </button>
 
-      <a href="/admin" class="w-full p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 font-semibold text-xs flex items-center gap-2.5 transition-colors">
-        <i class="fa-solid fa-lock text-slate-400 text-sm w-5 text-center"></i>
-        <span>Admin Security Portal</span>
-      </a>
-
       ${user ? `
         <button onclick="closeMobileMenu(); handleSignOut();" class="w-full p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-xs flex items-center gap-2.5 transition-colors pt-2 border-t border-slate-200 dark:border-slate-700/60 mt-1">
           <i class="fa-solid fa-right-to-bracket text-sm w-5 text-center"></i>
@@ -3195,25 +3281,65 @@ function renderMobileMenuContent() {
   container.innerHTML = html;
 }
 
+function updateNavTabButtons() {
+  const navTabs = document.getElementById('header-nav-tabs');
+  const isDesktop = window.innerWidth >= 768;
+  const activeTab = AppState.selectedGroupId ? AppState.activeTab : 'group_gate';
+
+  if (navTabs) {
+    if (AppState.selectedGroupId && isDesktop) {
+      navTabs.style.display = 'flex';
+      navTabs.className = 'header-desktop-tabs hidden md:flex items-center bg-[#ecf1e8] p-1 rounded-full border border-[#dfe5d5] shrink-0';
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === activeTab;
+        if (isTarget) {
+          btn.className = 'nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-[#193c34] shadow-xs';
+        } else {
+          btn.className = 'nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-[#6b7a74] hover:text-[#193c34]';
+        }
+      });
+    } else {
+      navTabs.style.display = 'none';
+      navTabs.className = 'header-desktop-tabs hidden';
+    }
+  }
+
+  const mobileNav = document.getElementById('mobile-bottom-nav');
+  if (mobileNav) {
+    if (AppState.currentUser && AppState.selectedGroupId) {
+      mobileNav.classList.remove('hidden');
+      mobileNav.classList.add('flex');
+    } else {
+      mobileNav.classList.add('hidden');
+      mobileNav.classList.remove('flex');
+    }
+    mobileNav.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+      const isTarget = btn.dataset.mobileTab === activeTab;
+      if (isTarget) {
+        btn.className = 'mobile-nav-btn flex flex-col items-center gap-0.5 text-[#193c34] dark:text-white font-bold';
+        const icon = btn.querySelector('i');
+        if (icon) icon.classList.add('text-[#f87746]');
+      } else {
+        btn.className = 'mobile-nav-btn flex flex-col items-center gap-0.5 text-zinc-500 dark:text-zinc-400';
+        const icon = btn.querySelector('i');
+        if (icon) icon.classList.remove('text-[#f87746]');
+      }
+    });
+  }
+}
+
 // Tab Switching
 function switchTab(tabName) {
   // If no group is selected and trying to view dashboard/expenses/chat, redirect to Group Gate
   if (!AppState.selectedGroupId && ['dashboard', 'expenses', 'chat'].includes(tabName)) {
     AppState.activeTab = 'group_gate';
+    updateNavTabButtons();
     renderTabContent();
     return;
   }
 
   AppState.activeTab = tabName;
-  document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-    const isTarget = btn.dataset.tab === tabName;
-    if (isTarget) {
-      btn.className = 'nav-tab-btn flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm';
-    } else {
-      btn.className = 'nav-tab-btn flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-    }
-  });
-
+  updateNavTabButtons();
   renderTabContent();
 }
 
@@ -3221,6 +3347,9 @@ function switchTab(tabName) {
 function returnToGroupGate() {
   AppState.selectedGroupId = null;
   AppState.activeTab = 'group_gate';
+  if (DataStore && DataStore.clearChatListeners) {
+    DataStore.clearChatListeners();
+  }
   saveData('selectedGroup');
   renderApp();
 }
@@ -3278,10 +3407,20 @@ function renderTabContent() {
  */
 function sortExpensesLatestFirst(list) {
   if (!Array.isArray(list)) return [];
+  const getDayKey = (item) => {
+    if (item.date && /^\d{4}-\d{2}-\d{2}$/.test(String(item.date).trim())) {
+      return String(item.date).trim();
+    }
+    const d = new Date(item.createdAt || item.date || 0);
+    return isNaN(d.getTime()) ? '1970-01-01' : d.toISOString().split('T')[0];
+  };
   return [...list].sort((a, b) => {
-    const timeA = new Date(a.date || a.createdAt || 0).getTime() || 0;
-    const timeB = new Date(b.date || b.createdAt || 0).getTime() || 0;
-    if (timeB !== timeA) return timeB - timeA;
+    const dayA = getDayKey(a);
+    const dayB = getDayKey(b);
+    if (dayB !== dayA) return dayB.localeCompare(dayA);
+    const tsA = Number(a.timestamp) || new Date(a.createdAt || a.date || 0).getTime() || 0;
+    const tsB = Number(b.timestamp) || new Date(b.createdAt || b.date || 0).getTime() || 0;
+    if (tsB !== tsA) return tsB - tsA;
     return String(b.id || '').localeCompare(String(a.id || ''));
   });
 }
@@ -3310,9 +3449,14 @@ function getExpenseSplitShares(exp) {
     });
   } else if (mode === 'shares') {
     let totalWeights = 0;
-    splitUsers.forEach(uid => totalWeights += (Number(custom[uid]) || 1));
     splitUsers.forEach(uid => {
-      const weight = Number(custom[uid]) || 1;
+      const raw = custom[uid];
+      const w = (raw !== undefined && raw !== null && raw !== '') ? Math.max(0, Number(raw) || 0) : 1;
+      totalWeights += w;
+    });
+    splitUsers.forEach(uid => {
+      const raw = custom[uid];
+      const weight = (raw !== undefined && raw !== null && raw !== '') ? Math.max(0, Number(raw) || 0) : 1;
       shares[uid] = totalWeights > 0 ? (weight / totalWeights) * total : (total / splitUsers.length);
     });
   } else {
@@ -3615,7 +3759,7 @@ function getGroupGateHTML() {
             </button>
           </form>
 
-          <button onclick="openModal('modal-group')" class="pill-button-accent text-xs py-2 px-4 shrink-0">
+          <button onclick="openCreateGroupModal()" class="pill-button-accent text-xs py-2 px-4 shrink-0">
             <i class="fa-solid fa-plus text-[10px]"></i>
             <span>New Ledger</span>
           </button>
@@ -3644,7 +3788,7 @@ function getGroupGateHTML() {
           <p class="text-xs text-[#6b7a74] max-w-sm mx-auto leading-relaxed">
             Create your first group ledger or enter an invite code to join an existing shared pool.
           </p>
-          <button onclick="openModal('modal-group')" class="pill-button-accent text-xs">
+          <button onclick="openCreateGroupModal()" class="pill-button-accent text-xs">
             Create Ledger
           </button>
         </div>
@@ -3791,9 +3935,21 @@ function getDashboardHTML() {
   );
   const totalGroupSpend = groupExpenses.filter(e => !e.isSettlement).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
-  // Group Budget limit computation
+  // Group Budget limit computation (strictly current month & year)
+  const nowDate = new Date();
+  const curMonthPrefix = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}`;
+  const currentMonthSpend = AppState.expenses
+    .filter(e => {
+      if (e.groupId !== activeGroup.id || e.isSettlement) return false;
+      const dStr = String(e.date || e.createdAt || '');
+      if (dStr.startsWith(curMonthPrefix)) return true;
+      const dObj = new Date(dStr);
+      return !isNaN(dObj.getTime()) && dObj.getFullYear() === nowDate.getFullYear() && dObj.getMonth() === nowDate.getMonth();
+    })
+    .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
   const budget = Number(activeGroup.budget) || 0;
-  const budgetPct = budget > 0 ? Math.min(100, Math.round((totalGroupSpend / budget) * 100)) : 0;
+  const budgetPct = budget > 0 ? Math.min(100, Math.round((currentMonthSpend / budget) * 100)) : 0;
   let budgetColor = 'bg-[#10b981]';
   let budgetAlert = '';
   if (budgetPct >= 85) {
@@ -4002,7 +4158,7 @@ function getDashboardHTML() {
             <span class="flex items-center gap-1.5">
               <i class="fa-solid fa-wallet text-[#f87746]"></i> Monthly Limit
             </span>
-            <span class="font-mono font-bold">${formatCurrency(totalGroupSpend)} / ${formatCurrency(budget)} (${budgetPct}%)</span>
+            <span class="font-mono font-bold">${formatCurrency(currentMonthSpend)} / ${formatCurrency(budget)} (${budgetPct}%)</span>
           </div>
           <div class="w-full bg-[#ecf1e8] rounded-full h-2 overflow-hidden border border-[#dfe5d5]">
             <div class="${budgetColor} h-2 rounded-full transition-all duration-500" style="width: ${budgetPct}%"></div>
@@ -4326,13 +4482,10 @@ function renderDashboardCharts() {
 // =============================================================================
 // VIEW 3: EXPENSES LIST VIEW
 // =============================================================================
-function getExpensesHTML() {
-  const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
-  if (!activeGroup) return getGroupGateHTML();
-
+function getFilteredGroupExpenses(groupId) {
   const curUser = AppState.currentUser;
   let filtered = sortExpensesLatestFirst(
-    AppState.expenses.filter(e => e.groupId === activeGroup.id && isUserInvolvedInExpense(e, curUser ? curUser.id : null))
+    AppState.expenses.filter(e => e.groupId === groupId && isUserInvolvedInExpense(e, curUser ? curUser.id : null))
   );
 
   if (AppState.filterCategory !== 'all') {
@@ -4340,9 +4493,35 @@ function getExpensesHTML() {
   }
 
   if (AppState.searchQuery) {
-    const q = AppState.searchQuery.toLowerCase();
-    filtered = filtered.filter(e => e.title.toLowerCase().includes(q) || (e.notes && e.notes.toLowerCase().includes(q)));
+    const q = AppState.searchQuery.toLowerCase().trim();
+    filtered = filtered.filter(e => {
+      if ((e.title || '').toLowerCase().includes(q)) return true;
+      if (e.notes && e.notes.toLowerCase().includes(q)) return true;
+      if (e.payerName && e.payerName.toLowerCase().includes(q)) return true;
+      if (e.receiverName && e.receiverName.toLowerCase().includes(q)) return true;
+      const payer = AppState.users.find(u => u.id === e.payerId);
+      if (payer && (payer.name || '').toLowerCase().includes(q)) return true;
+      const receiverId = e.receiverId || (e.splitBetween && e.splitBetween[0]);
+      const receiver = receiverId ? AppState.users.find(u => u.id === receiverId) : null;
+      if (receiver && (receiver.name || '').toLowerCase().includes(q)) return true;
+      if (Array.isArray(e.splitBetween)) {
+        return e.splitBetween.some(uid => {
+          const u = AppState.users.find(x => x.id === uid);
+          return u && (u.name || '').toLowerCase().includes(q);
+        });
+      }
+      return false;
+    });
   }
+
+  return filtered;
+}
+
+function getExpensesHTML() {
+  const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
+  if (!activeGroup) return getGroupGateHTML();
+
+  const filtered = getFilteredGroupExpenses(activeGroup.id);
 
   return `
     <div class="w-full max-w-5xl mx-auto space-y-5 animate-fade-in py-1">
@@ -4352,7 +4531,7 @@ function getExpensesHTML() {
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-xl sm:text-2xl font-bold text-[#193c34] tracking-tight">
-              Expenses in ${activeGroup.name}
+              Expenses in ${escapeHTML(activeGroup.name)}
             </h1>
             <span id="expenses-count-badge" class="pill-badge text-xs font-mono">
               ${filtered.length}
@@ -4381,7 +4560,7 @@ function getExpensesHTML() {
             id="expense-search-input"
             type="text"
             placeholder="Search description, notes, or counterparty..."
-            value="${AppState.searchQuery || ''}"
+            value="${escapeHTML(AppState.searchQuery || '')}"
             oninput="handleSearchExpenses(this.value)"
             class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-[#e2e6de] text-[#193c34] placeholder-[#6b7a74] focus:outline-none focus:ring-2 focus:ring-[#193c34]/20 font-medium text-xs transition-colors shadow-2xs"
           />
@@ -4390,7 +4569,7 @@ function getExpensesHTML() {
           <select id="expense-category-filter" onchange="handleCategoryFilter(this.value)" class="w-full px-4 py-2.5 rounded-full bg-white border border-[#e2e6de] text-[#193c34] font-semibold focus:outline-none focus:ring-2 focus:ring-[#193c34]/20 text-xs transition-colors shadow-2xs cursor-pointer">
             <option value="all">All Categories</option>
             ${AppState.categories.map(c => `
-              <option value="${c.id}" ${AppState.filterCategory === c.id ? 'selected' : ''}>${c.name}</option>
+              <option value="${c.id}" ${AppState.filterCategory === c.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>
             `).join('')}
           </select>
         </div>
@@ -4421,25 +4600,12 @@ function renderExpensesFeedHTML(expensesList) {
   return sortExpensesLatestFirst(expensesList).map(exp => renderExpenseCard(exp)).join('');
 }
 
-// Search and Filter Handlers (In-place update preserves input focus & cursor position)
-function handleSearchExpenses(val) {
-  AppState.searchQuery = val;
+function refreshExpensesFeedInPlace() {
   const feed = document.getElementById('expenses-feed-container');
   const badge = document.getElementById('expenses-count-badge');
   const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
-  const curUser = AppState.currentUser;
-
   if (feed && activeGroup) {
-    let filtered = sortExpensesLatestFirst(
-      AppState.expenses.filter(e => e.groupId === activeGroup.id && isUserInvolvedInExpense(e, curUser ? curUser.id : null))
-    );
-    if (AppState.filterCategory !== 'all') {
-      filtered = filtered.filter(e => e.categoryId === AppState.filterCategory);
-    }
-    if (AppState.searchQuery) {
-      const q = AppState.searchQuery.toLowerCase();
-      filtered = filtered.filter(e => e.title.toLowerCase().includes(q) || (e.notes && e.notes.toLowerCase().includes(q)));
-    }
+    const filtered = getFilteredGroupExpenses(activeGroup.id);
     feed.innerHTML = renderExpensesFeedHTML(filtered);
     if (badge) badge.textContent = filtered.length;
   } else {
@@ -4447,29 +4613,15 @@ function handleSearchExpenses(val) {
   }
 }
 
+// Search and Filter Handlers (In-place update preserves input focus & cursor position)
+function handleSearchExpenses(val) {
+  AppState.searchQuery = val;
+  refreshExpensesFeedInPlace();
+}
+
 function handleCategoryFilter(val) {
   AppState.filterCategory = val;
-  const feed = document.getElementById('expenses-feed-container');
-  const badge = document.getElementById('expenses-count-badge');
-  const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
-  const curUser = AppState.currentUser;
-
-  if (feed && activeGroup) {
-    let filtered = sortExpensesLatestFirst(
-      AppState.expenses.filter(e => e.groupId === activeGroup.id && isUserInvolvedInExpense(e, curUser ? curUser.id : null))
-    );
-    if (AppState.filterCategory !== 'all') {
-      filtered = filtered.filter(e => e.categoryId === AppState.filterCategory);
-    }
-    if (AppState.searchQuery) {
-      const q = AppState.searchQuery.toLowerCase();
-      filtered = filtered.filter(e => e.title.toLowerCase().includes(q) || (e.notes && e.notes.toLowerCase().includes(q)));
-    }
-    feed.innerHTML = renderExpensesFeedHTML(filtered);
-    if (badge) badge.textContent = filtered.length;
-  } else {
-    renderTabContent();
-  }
+  refreshExpensesFeedInPlace();
 }
 
 // =============================================================================
@@ -4482,8 +4634,10 @@ function renderExpenseCard(exp) {
   const user = AppState.currentUser;
   const isMePayer = user && exp.payerId === user.id;
 
-  // Real local formatted timestamp
-  const realTimeStr = formatRealTime(exp.createdAt || exp.date);
+  // Show custom selected bill date if different from creation date; otherwise show real local timestamp
+  const createdDay = exp.createdAt ? new Date(exp.createdAt).toISOString().split('T')[0] : '';
+  const useCustomDate = exp.date && (!createdDay || exp.date !== createdDay);
+  const realTimeStr = formatRealTime(useCustomDate ? exp.date : (exp.createdAt || exp.date));
 
   // Settlement Card
   if (isSettle) {
@@ -4536,11 +4690,11 @@ function renderExpenseCard(exp) {
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-[#193c34]">
-                ${isMePayer ? 'You' : payer.name}
+                ${isMePayer ? 'You' : escapeHTML(payer.name)}
               </span>
               <span class="text-[#6b7a74]">paid</span>
               <span class="font-bold text-[#193c34]">
-                ${isMeReceiver ? 'You' : receiver.name}
+                ${isMeReceiver ? 'You' : escapeHTML(receiver.name)}
               </span>
               ${statusBadgeHTML}
               ${exp.visibility === 'public' ? `
@@ -4555,7 +4709,7 @@ function renderExpenseCard(exp) {
             </div>
             <div class="text-[11px] text-[#6b7a74] mt-0.5 flex items-center gap-2 flex-wrap">
               <span><i class="fa-regular fa-clock text-[10px]"></i> ${realTimeStr}</span>
-              ${exp.utr ? `<span class="font-mono bg-[#ecf1e8] px-2 py-0.5 rounded-full text-[10px] font-bold text-[#193c34] border border-[#dfe5d5]">Ref: ${exp.utr}</span>` : ''}
+              ${exp.utr ? `<span class="font-mono bg-[#ecf1e8] px-2 py-0.5 rounded-full text-[10px] font-bold text-[#193c34] border border-[#dfe5d5]">Ref: ${escapeHTML(exp.utr)}</span>` : ''}
               ${isPending && isMeReceiver ? `<span class="text-[#f87746] font-semibold">Please verify in bank</span>` : ''}
               ${isPending && isMePayer ? `<span class="text-[#6b7a74] font-medium">Awaiting receiver confirmation</span>` : ''}
             </div>
@@ -4595,6 +4749,7 @@ function renderExpenseCard(exp) {
   const memberCount = splitUsers.length;
   const isMeInSplit = user && splitUsers.includes(user.id);
   const myShare = isMeInSplit ? (splits[user.id] || 0) : 0;
+  const exactShare = Math.round(myShare * 100) / 100;
 
   // Split description text (e.g. "Half-Half (₹200 each)" or "Equal Split")
   let splitSummaryText = 'Split';
@@ -4650,7 +4805,7 @@ function renderExpenseCard(exp) {
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-bold text-[#193c34] truncate text-xs sm:text-sm tracking-tight">${exp.title}</h3>
+              <h3 class="font-bold text-[#193c34] truncate text-xs sm:text-sm tracking-tight">${escapeHTML(exp.title)}</h3>
               ${exp.visibility !== 'public' ? `
                 <span class="pill-badge text-[10px]" title="Visible only to involved members">
                   <i class="fa-solid fa-lock text-[8px]"></i> Involved
@@ -4661,7 +4816,7 @@ function renderExpenseCard(exp) {
               ` : ''}
             </div>
             <div class="text-[11px] text-[#6b7a74] flex items-center gap-1.5 mt-0.5 truncate flex-wrap">
-              <span>Paid by <strong class="text-[#193c34] font-bold">${isMePayer ? 'You' : payer.name}</strong></span>
+              <span>Paid by <strong class="text-[#193c34] font-bold">${isMePayer ? 'You' : escapeHTML(payer.name)}</strong></span>
               <span>•</span>
               <span>${realTimeStr}</span>
               <span>•</span>
@@ -4682,9 +4837,9 @@ function renderExpenseCard(exp) {
       <!-- Optional Notes / Actions Bar -->
       <div class="flex items-center justify-between pt-2 text-[11px] text-[#6b7a74] border-t border-[#e2e6de]">
         <div class="flex items-center gap-2 truncate">
-          ${exp.notes ? `<span class="italic text-[#6b7a74] truncate max-w-xs">"${exp.notes}"</span>` : ''}
+          ${exp.notes ? `<span class="italic text-[#6b7a74] truncate max-w-xs">"${escapeHTML(exp.notes)}"</span>` : ''}
           ${exp.receiptUrl ? `
-            <button onclick="SoundFX.playClick(); openReceiptLightbox('${exp.receiptUrl}', '${exp.title}')" class="text-[#193c34] hover:text-[#f87746] flex items-center gap-1 font-bold text-[11px] transition-colors cursor-pointer">
+            <button onclick="SoundFX.playClick(); openReceiptLightboxById('${exp.id}')" class="text-[#193c34] hover:text-[#f87746] flex items-center gap-1 font-bold text-[11px] transition-colors cursor-pointer">
               <i class="fa-solid fa-paperclip"></i> Receipt
             </button>
           ` : ''}
@@ -4692,8 +4847,8 @@ function renderExpenseCard(exp) {
 
         <div class="flex items-center gap-2 shrink-0">
           ${(!isMePayer && isMeInSplit) ? `
-            <button onclick="SoundFX.playClick(); openSettleModal('${exp.payerId}', ${myShare})" class="pill-button-accent py-1 px-3 text-[11px] flex items-center gap-1.5" title="Pay and settle your share of this bill">
-              <i class="fa-solid fa-qrcode text-[10px]"></i> Settle ${formatCurrency(Math.round(myShare))}
+            <button onclick="SoundFX.playClick(); openSettleModal('${exp.payerId}', ${exactShare})" class="pill-button-accent py-1 px-3 text-[11px] flex items-center gap-1.5" title="Pay and settle your share of this bill">
+              <i class="fa-solid fa-qrcode text-[10px]"></i> Settle ${formatCurrency(exactShare)}
             </button>
           ` : ''}
           <button onclick="SoundFX.playClick(); openReportModal('${exp.id}')" class="text-[#6b7a74] hover:text-[#f87746] text-xs p-1 transition-colors cursor-pointer" title="Flag expense">
@@ -4714,24 +4869,49 @@ function renderExpenseCard(exp) {
 // Delete Expense Handler
 function handleDeleteExpense(expId) {
   if (!confirm('Are you sure you want to delete this expense record?')) return;
+  const target = AppState.expenses.find(e => e.id === expId);
   AppState.expenses = AppState.expenses.filter(e => e.id !== expId);
   saveData('expenses');
   if (DataStore.isCloudConnected) {
     DataStore.deleteFromFirestore(FIRESTORE_COLLECTIONS.EXPENSES, expId);
   }
+  if (target) {
+    logAction('DELETE_EXPENSE', `Deleted expense "${target.title || expId}" (₹${target.amount || 0})`);
+  }
   showToast('Expense removed.', 'info');
-  renderTabContent();
+  renderApp();
 }
 
 // =============================================================================
 // VIEW 4: GROUP CHAT (Isolated per group)
 // =============================================================================
+function renderChatMessageHTML(msg) {
+  const user = AppState.currentUser;
+  const sender = AppState.users.find(u => u.id === msg.userId) || { name: 'Member' };
+  const isMe = user && msg.userId === user.id;
+  const realTime = formatRealTime(msg.timestamp);
+
+  return `
+    <div class="flex items-start gap-2.5 ${isMe ? 'flex-row-reverse' : ''}">
+      <img src="${sender.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'}" class="w-8 h-8 rounded-full object-cover ring-2 ring-[#193c34]/20 shrink-0" />
+      <div class="max-w-[75%] space-y-1">
+        <div class="flex items-center gap-2 ${isMe ? 'justify-end' : ''}">
+          <span class="text-[10px] font-bold text-[#193c34]">${isMe ? 'You' : escapeHTML(sender.name)}</span>
+          <span class="text-[9px] text-[#6b7a74] font-mono">${realTime}</span>
+        </div>
+        <div class="p-3.5 ${isMe ? 'bg-[#f87746] text-white rounded-[20px] rounded-tr-none' : 'bg-[#ecf1e8] text-[#193c34] rounded-[20px] rounded-tl-none border border-[#dfe5d5]'} shadow-2xs">
+          ${escapeHTML(msg.text)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function getChatHTML() {
   const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
   if (!activeGroup) return getGroupGateHTML();
 
   const groupChats = AppState.chats.filter(c => c.groupId === activeGroup.id);
-  const user = AppState.currentUser;
 
   return `
     <div class="w-full max-w-5xl mx-auto canvas-card p-0 rounded-[28px] flex flex-col h-[75vh] overflow-hidden animate-fade-in">
@@ -4743,7 +4923,7 @@ function getChatHTML() {
             <i class="fa-solid fa-comments text-[#f87746]"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-[#193c34]">${activeGroup.name} Discussion</h3>
+            <h3 class="text-sm font-bold text-[#193c34]">${escapeHTML(activeGroup.name)} Discussion</h3>
             <p class="text-[11px] text-[#6b7a74]">${(activeGroup.members || []).length} members in ledger discussion</p>
           </div>
         </div>
@@ -4756,33 +4936,14 @@ function getChatHTML() {
       <!-- Messages Stream -->
       <div id="chat-messages-stream" class="flex-1 p-4 sm:p-5 space-y-3 overflow-y-auto text-xs bg-white">
         ${groupChats.length === 0 ? `
-          <div class="h-full flex flex-col items-center justify-center text-center text-[#6b7a74] space-y-2">
+          <div id="chat-empty-state" class="h-full flex flex-col items-center justify-center text-center text-[#6b7a74] space-y-2">
             <div class="w-12 h-12 rounded-full bg-[#ecf1e8] text-[#193c34] flex items-center justify-center text-lg">
               <i class="fa-regular fa-comment-dots text-[#f87746]"></i>
             </div>
             <p class="font-bold text-[#193c34]">No Messages Yet</p>
             <p class="text-xs text-[#6b7a74]">Send a note, receipt update, or settlement question to your team!</p>
           </div>
-        ` : groupChats.map(msg => {
-          const sender = AppState.users.find(u => u.id === msg.userId) || { name: 'Member' };
-          const isMe = user && msg.userId === user.id;
-          const realTime = formatRealTime(msg.timestamp);
-
-          return `
-            <div class="flex items-start gap-2.5 ${isMe ? 'flex-row-reverse' : ''}">
-              <img src="${sender.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'}" class="w-8 h-8 rounded-full object-cover ring-2 ring-[#193c34]/20 shrink-0" />
-              <div class="max-w-[75%] space-y-1">
-                <div class="flex items-center gap-2 ${isMe ? 'justify-end' : ''}">
-                  <span class="text-[10px] font-bold text-[#193c34]">${isMe ? 'You' : sender.name}</span>
-                  <span class="text-[9px] text-[#6b7a74] font-mono">${realTime}</span>
-                </div>
-                <div class="p-3.5 ${isMe ? 'bg-[#f87746] text-white rounded-[20px] rounded-tr-none' : 'bg-[#ecf1e8] text-[#193c34] rounded-[20px] rounded-tl-none border border-[#dfe5d5]'} shadow-2xs">
-                  ${msg.text}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('')}
+        ` : groupChats.map(msg => renderChatMessageHTML(msg)).join('')}
       </div>
 
       <!-- Chat Input Form (Full Pill Geometry) -->
@@ -4832,8 +4993,17 @@ function handleSendChatMessage(e) {
   }
 
   input.value = '';
-  renderTabContent();
-  scrollChatToBottom();
+  const stream = document.getElementById('chat-messages-stream');
+  if (stream) {
+    const emptyState = document.getElementById('chat-empty-state');
+    if (emptyState) emptyState.remove();
+    stream.insertAdjacentHTML('beforeend', renderChatMessageHTML(newMsg));
+    scrollChatToBottom();
+    input.focus();
+  } else {
+    renderTabContent();
+    scrollChatToBottom();
+  }
 }
 
 // =============================================================================
@@ -4949,9 +5119,9 @@ function initFirebaseAuthListener() {
       console.warn("Firebase redirect auth notice:", err);
     });
 
-    // 2. Real-time Firebase Auth state change observer
+    // 2. Real-time Firebase Auth state change observer (ignore anonymous background sessions)
     firebase.auth().onAuthStateChanged(firebaseUser => {
-      if (firebaseUser) {
+      if (firebaseUser && !firebaseUser.isAnonymous) {
         console.log("Firebase Auth State Active:", firebaseUser.email, firebaseUser.uid);
         if (!AppState.currentUser || AppState.currentUser.id !== firebaseUser.uid) {
           handleFirebaseUserAuthenticated(firebaseUser);
@@ -5196,19 +5366,20 @@ async function handleFirebaseEmailAuth(e) {
 
 // Sync authenticated Firebase user to App State & Cloud Firestore
 async function handleFirebaseUserAuthenticated(firebaseUser) {
-  if (!firebaseUser) return;
+  if (!firebaseUser || firebaseUser.isAnonymous) return;
 
-  const email = firebaseUser.email || '';
+  const email = (firebaseUser.email || '').trim().toLowerCase();
   const name = firebaseUser.displayName || (email ? email.split('@')[0] : 'User');
   const avatar = firebaseUser.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`;
   const uid = firebaseUser.uid;
 
   // Find or register user
-  let existingUser = AppState.users.find(u => u.id === uid || (u.email && email && u.email.toLowerCase() === email.toLowerCase()));
+  let existingUser = AppState.users.find(u => u.id === uid || (u.email && email && u.email.toLowerCase() === email));
 
   if (existingUser) {
     existingUser.id = uid;
     existingUser.name = name;
+    if (email) existingUser.email = email;
     if (avatar && (!existingUser.avatar || existingUser.avatar.includes('dicebear'))) {
       existingUser.avatar = avatar;
     }
@@ -5264,9 +5435,11 @@ function confirmGoogleAccountLogin(name, email, avatar) {
     return;
   }
 
-  let user = AppState.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+  const normalizedEmail = email.trim().toLowerCase();
+  let user = AppState.users.find(u => (u.email || '').toLowerCase() === normalizedEmail);
   if (user) {
     user.name = name;
+    user.email = normalizedEmail;
     if (avatar && (!user.avatar || user.avatar.includes('dicebear'))) {
       user.avatar = avatar;
     }
@@ -5274,7 +5447,7 @@ function confirmGoogleAccountLogin(name, email, avatar) {
     user = {
       id: 'usr_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 5),
       name: name,
-      email: email,
+      email: normalizedEmail,
       avatar: avatar || `https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80`,
       upiId: '',
       role: (email === 'mayank@gmail.com' || email.toLowerCase().includes('admin')) ? 'admin' : 'member',
@@ -5448,13 +5621,27 @@ function handleProfileUpdateSubmit(e) {
 // GROUP CREATION, INVITE KEYS & MEMBER MANAGEMENT
 // =============================================================================
 
+function openCreateGroupModal() {
+  const nameEl = document.getElementById('group-name-input');
+  const budgetEl = document.getElementById('group-budget-input');
+  const descEl = document.getElementById('group-desc-input');
+  if (nameEl) nameEl.value = '';
+  if (budgetEl) budgetEl.value = '';
+  if (descEl) descEl.value = '';
+  openModal('modal-group');
+  if (nameEl) setTimeout(() => nameEl.focus(), 60);
+}
+
 function handleCreateGroupSubmit(e) {
   e.preventDefault();
   if (!AppState.currentUser) return;
 
-  const name = document.getElementById('group-name-input').value.trim();
-  const budget = parseFloat(document.getElementById('group-budget-input').value) || 0;
-  const desc = document.getElementById('group-desc-input').value.trim();
+  const nameEl = document.getElementById('group-name-input');
+  const budgetEl = document.getElementById('group-budget-input');
+  const descEl = document.getElementById('group-desc-input');
+  const name = nameEl.value.trim();
+  const budget = parseFloat(budgetEl.value) || 0;
+  const desc = descEl.value.trim();
 
   // Group creator is strictly the sole initial member (friends join via invite key/link)
   const selectedMembers = [AppState.currentUser.id];
@@ -5485,6 +5672,10 @@ function handleCreateGroupSubmit(e) {
     DataStore.saveToFirestore(FIRESTORE_COLLECTIONS.GROUPS, newGroup);
   }
 
+  nameEl.value = '';
+  budgetEl.value = '';
+  descEl.value = '';
+
   logAction('CREATE_GROUP', `Created group "${newGroup.name}" with key ${inviteCode}`);
   closeModal('modal-group');
   showToast(`Group "${newGroup.name}" created!`, 'success');
@@ -5499,36 +5690,61 @@ function handleJoinKeyFormSubmit(e) {
   handleJoinWithKey(input.value);
 }
 
-function handleJoinWithKey(rawCode) {
-  if (!rawCode || !AppState.currentUser) return;
+async function handleJoinWithKey(rawCode) {
+  if (!rawCode) return;
 
   let cleanCode = rawCode.trim();
   if (cleanCode.includes('join=')) {
     cleanCode = cleanCode.split('join=')[1].split('&')[0];
   }
-  cleanCode = cleanCode.toUpperCase();
+  cleanCode = decodeURIComponent(cleanCode).toUpperCase();
 
-  const targetGroup = AppState.groups.find(g => 
+  if (!AppState.currentUser) {
+    sessionStorage.setItem('sharewise_pending_join', cleanCode);
+    showToast('Please sign in first to join this group.', 'info');
+    openAuthModal();
+    return;
+  }
+
+  let targetGroup = AppState.groups.find(g => 
     (g.inviteCode && g.inviteCode.toUpperCase() === cleanCode) ||
     (g.inviteKey && g.inviteKey.toUpperCase() === cleanCode)
   );
+
+  // Query Firestore directly when joining a group not yet cached locally
+  if (!targetGroup && DataStore && DataStore.findGroupByInviteKey) {
+    targetGroup = await DataStore.findGroupByInviteKey(cleanCode);
+    if (targetGroup) {
+      const idx = AppState.groups.findIndex(g => g.id === targetGroup.id);
+      if (idx >= 0) AppState.groups[idx] = targetGroup;
+      else AppState.groups.push(targetGroup);
+    }
+  }
 
   if (!targetGroup) {
     showToast(`No group found with invite key "${cleanCode}".`, 'error');
     return;
   }
 
+  targetGroup.members = targetGroup.members || [];
   if (!targetGroup.members.includes(AppState.currentUser.id)) {
     targetGroup.members.push(AppState.currentUser.id);
     saveData('groups');
     if (DataStore.isCloudConnected) {
-      DataStore.saveToFirestore(FIRESTORE_COLLECTIONS.GROUPS, targetGroup);
+      await DataStore.saveToFirestore(FIRESTORE_COLLECTIONS.GROUPS, targetGroup);
     }
+  }
+
+  if (DataStore && DataStore.fetchGroupMembers) {
+    await DataStore.fetchGroupMembers(targetGroup.members);
   }
 
   AppState.selectedGroupId = targetGroup.id;
   AppState.activeTab = 'dashboard';
   saveData('selectedGroup');
+  if (DataStore && DataStore.isCloudConnected && DataStore.syncGroupChats) {
+    DataStore.syncGroupChats(targetGroup.id, () => renderApp());
+  }
   showToast(`Successfully joined "${targetGroup.name}"!`, 'success');
   renderApp();
 }
@@ -5636,10 +5852,11 @@ function renderManageMembersList() {
   const container = document.getElementById('manage-members-list-container');
   if (!activeGroup || !container) return;
 
+  const isCurrentUserAdmin = isGroupAdmin(activeGroup, AppState.currentUser);
   const members = (activeGroup.members || []).map(uid => AppState.users.find(u => u.id === uid) || { id: uid, name: 'Member' });
 
   container.innerHTML = members.map(m => {
-    const isGrpAdmin = (activeGroup.admins || []).includes(m.id);
+    const isMemberAdmin = (activeGroup.admins || []).includes(m.id) || activeGroup.createdBy === m.id;
     const isMe = AppState.currentUser && m.id === AppState.currentUser.id;
 
     return `
@@ -5648,28 +5865,34 @@ function renderManageMembersList() {
           <img src="${m.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'}" class="w-8 h-8 rounded-full object-cover" />
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="font-bold text-slate-900 dark:text-white">${m.name} ${isMe ? '(You)' : ''}</span>
-              <span class="text-[9px] font-bold px-1.5 py-0.2 rounded ${isGrpAdmin ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'}">
-                ${isGrpAdmin ? 'Admin' : 'Member'}
+              <span class="font-bold text-slate-900 dark:text-white">${escapeHTML(m.name)} ${isMe ? '(You)' : ''}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.2 rounded ${isMemberAdmin ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'}">
+                ${isMemberAdmin ? 'Admin' : 'Member'}
               </span>
             </div>
-            <p class="text-[10px] text-slate-400 font-mono">${m.upiId ? `UPI: ${m.upiId}` : 'No UPI set'}</p>
+            <p class="text-[10px] text-slate-400 font-mono">${m.upiId ? `UPI: ${escapeHTML(m.upiId)}` : 'No UPI set'}</p>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button onclick="handleToggleMemberRole('${m.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
-            ${isGrpAdmin ? 'Demote' : 'Make Admin'}
-          </button>
-          ${!isMe ? `
-            <button onclick="handleRemoveMemberFromGroup('${m.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-400" title="Remove member from group">
-              <i class="fa-solid fa-trash-can"></i>
+          ${isCurrentUserAdmin ? `
+            <button onclick="handleToggleMemberRole('${m.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+              ${isMemberAdmin ? 'Demote' : 'Make Admin'}
             </button>
-          ` : `
+            ${!isMe ? `
+              <button onclick="handleRemoveMemberFromGroup('${m.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-400" title="Remove member from group">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            ` : `
+              <button onclick="handleLeaveGroup()" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-400" title="Leave this group">
+                <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Leave
+              </button>
+            `}
+          ` : (isMe ? `
             <button onclick="handleLeaveGroup()" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-400" title="Leave this group">
               <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Leave
             </button>
-          `}
+          ` : '')}
         </div>
       </div>
     `;
@@ -5682,7 +5905,8 @@ async function handleAddUserByEmail() {
   const emailInput = document.getElementById('manage-add-user-email');
   if (!activeGroup || !emailInput) return;
 
-  const email = emailInput.value.trim().toLowerCase();
+  const rawEmail = emailInput.value.trim();
+  const email = rawEmail.toLowerCase();
   if (!email) {
     showToast('Please enter an email address.', 'warning');
     return;
@@ -5691,22 +5915,9 @@ async function handleAddUserByEmail() {
   // Look for registered user in local group member cache first
   let targetUser = (AppState.users || []).find(u => (u.email || '').trim().toLowerCase() === email);
 
-  // If not in local cache, perform a targeted 1-document query to Firestore without downloading the user collection
-  if (!targetUser && DataStore && DataStore.firestore) {
-    try {
-      const snap = await DataStore.firestore.collection(FIRESTORE_COLLECTIONS.USERS)
-        .where('email', '==', email)
-        .limit(1)
-        .get();
-
-      if (!snap.empty) {
-        targetUser = snap.docs[0].data() || {};
-        if (!targetUser.id) targetUser.id = snap.docs[0].id;
-        DataStore.upsertUserToState(targetUser);
-      }
-    } catch (e) {
-      console.warn("User lookup notice:", e.message);
-    }
+  // If not in local cache, query Firestore (checks lowercase and original casing)
+  if (!targetUser && DataStore && DataStore.findUserByEmail) {
+    targetUser = await DataStore.findUserByEmail(rawEmail);
   }
 
   if (!targetUser) {
@@ -5922,10 +6133,17 @@ function handleRenameGroupSubmit(e) {
 
 function handleToggleMemberRole(userId) {
   const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
-  if (!activeGroup) return;
+  if (!activeGroup || !isGroupAdmin(activeGroup, AppState.currentUser)) {
+    showToast('Only group admins can change member roles.', 'error');
+    return;
+  }
 
   activeGroup.admins = activeGroup.admins || [];
   if (activeGroup.admins.includes(userId)) {
+    if (activeGroup.admins.length <= 1) {
+      showToast('A group must have at least one admin.', 'warning');
+      return;
+    }
     activeGroup.admins = activeGroup.admins.filter(id => id !== userId);
   } else {
     activeGroup.admins.push(userId);
@@ -5936,11 +6154,20 @@ function handleToggleMemberRole(userId) {
     DataStore.saveToFirestore(FIRESTORE_COLLECTIONS.GROUPS, activeGroup);
   }
   renderManageMembersList();
+  renderApp();
 }
 
 function handleRemoveMemberFromGroup(userId) {
   const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
-  if (!activeGroup) return;
+  if (!activeGroup || !isGroupAdmin(activeGroup, AppState.currentUser)) {
+    showToast('Only group admins can remove members.', 'error');
+    return;
+  }
+
+  if (AppState.currentUser && userId === AppState.currentUser.id) {
+    handleLeaveGroup();
+    return;
+  }
 
   if (!confirm('Remove this member from the group?')) return;
 
@@ -5994,12 +6221,15 @@ function openAddExpenseModal() {
     `).join('');
   }
 
-  // Reset form fields
+  // Reset form fields & split tracking
+  AppState.uncheckedSplitMembers = [];
   document.getElementById('expense-title').value = '';
   document.getElementById('expense-amount').value = '';
   document.getElementById('expense-date').value = new Date().toISOString().split('T')[0];
   document.getElementById('expense-notes').value = '';
   document.getElementById('expense-receipt').value = '';
+  const ocrUploadEl = document.getElementById('expense-ocr-upload');
+  if (ocrUploadEl) ocrUploadEl.value = '';
 
   // Reset split mode to 'equal'
   setSplitMode('equal');
@@ -6155,17 +6385,87 @@ function handleExpenseAmountChange(val) {
   renderSplitMembersList();
 }
 
+function handleSplitMemberToggle(userId, isChecked) {
+  AppState.uncheckedSplitMembers = AppState.uncheckedSplitMembers || [];
+  if (isChecked) {
+    AppState.uncheckedSplitMembers = AppState.uncheckedSplitMembers.filter(id => id !== userId);
+  } else if (!AppState.uncheckedSplitMembers.includes(userId)) {
+    AppState.uncheckedSplitMembers.push(userId);
+  }
+  renderSplitMembersList();
+}
+
+function validateAndUpdateSplitUI() {
+  const msgEl = document.getElementById('split-validation-msg');
+  const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
+  if (!activeGroup) return { valid: true };
+
+  const total = parseFloat((document.getElementById('expense-amount') || {}).value) || 0;
+  const checkedBoxes = Array.from(document.querySelectorAll('.split-member-cb:checked')).map(cb => cb.value);
+
+  const showError = (msg) => {
+    if (msgEl) {
+      msgEl.textContent = msg;
+      msgEl.classList.remove('hidden');
+    }
+    return { valid: false, message: msg };
+  };
+  const clearError = () => {
+    if (msgEl) {
+      msgEl.textContent = '';
+      msgEl.classList.add('hidden');
+    }
+    return { valid: true };
+  };
+
+  if (checkedBoxes.length === 0) {
+    return showError('Select at least one member to split this expense.');
+  }
+
+  const mode = AppState.splitMode;
+  if (mode === 'exact') {
+    const sum = checkedBoxes.reduce((acc, uid) => acc + (parseFloat(AppState.customSplits[uid]) || 0), 0);
+    if (total > 0 && Math.abs(sum - total) > 0.05) {
+      const diff = Math.round((total - sum) * 100) / 100;
+      const hint = diff > 0 ? `₹${diff} remaining` : `₹${Math.abs(diff)} over total`;
+      return showError(`Exact split sums to ₹${Math.round(sum * 100) / 100} instead of ₹${total} (${hint}).`);
+    }
+  } else if (mode === 'percent') {
+    const sumPct = checkedBoxes.reduce((acc, uid) => acc + (parseFloat(AppState.customSplits[uid]) || 0), 0);
+    if (Math.abs(sumPct - 100) > 0.1) {
+      const diffPct = Math.round((100 - sumPct) * 100) / 100;
+      const hint = diffPct > 0 ? `${diffPct}% remaining` : `${Math.abs(diffPct)}% over 100%`;
+      return showError(`Percentages total ${Math.round(sumPct * 100) / 100}% instead of 100% (${hint}).`);
+    }
+  } else if (mode === 'shares') {
+    const sumShares = checkedBoxes.reduce((acc, uid) => {
+      const raw = AppState.customSplits[uid];
+      const w = (raw !== undefined && raw !== null && raw !== '') ? Math.max(0, parseFloat(raw) || 0) : 1;
+      return acc + w;
+    }, 0);
+    if (sumShares <= 0) {
+      return showError('Total shares must be greater than 0.');
+    }
+  }
+
+  return clearError();
+}
+
 function renderSplitMembersList() {
   const container = document.getElementById('expense-split-members-list');
   const activeGroup = AppState.groups.find(g => g.id === AppState.selectedGroupId);
   if (!container || !activeGroup) return;
 
-  const total = parseFloat(document.getElementById('expense-amount').value) || 0;
+  const total = parseFloat((document.getElementById('expense-amount') || {}).value) || 0;
   const members = (activeGroup.members || []).map(uid => AppState.users.find(u => u.id === uid) || { id: uid, name: 'Member' });
-  const count = members.length;
+  const unchecked = AppState.uncheckedSplitMembers || [];
+  const checkedCount = members.filter(m => !unchecked.includes(m.id)).length;
   const mode = AppState.splitMode;
 
   container.innerHTML = members.map(m => {
+    const isChecked = !unchecked.includes(m.id);
+    const savedVal = AppState.customSplits[m.id];
+    const hasSaved = savedVal !== undefined && savedVal !== null && savedVal !== '';
     let inputControl = '';
 
     if (mode === 'exact') {
@@ -6175,10 +6475,13 @@ function renderSplitMembersList() {
           <input
             type="number"
             step="any"
+            min="0"
             placeholder="0"
+            value="${hasSaved ? savedVal : ''}"
+            ${!isChecked ? 'disabled' : ''}
             data-uid="${m.id}"
             oninput="handleCustomSplitInput('${m.id}', this.value)"
-            class="w-20 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold font-currency text-right"
+            class="w-20 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold font-currency text-right ${!isChecked ? 'opacity-40' : ''}"
           />
         </div>
       `;
@@ -6188,10 +6491,14 @@ function renderSplitMembersList() {
           <input
             type="number"
             step="any"
-            placeholder="${count > 0 ? (100 / count).toFixed(0) : 0}"
+            min="0"
+            max="100"
+            placeholder="${checkedCount > 0 ? (100 / checkedCount).toFixed(0) : 0}"
+            value="${hasSaved ? savedVal : ''}"
+            ${!isChecked ? 'disabled' : ''}
             data-uid="${m.id}"
             oninput="handleCustomSplitInput('${m.id}', this.value)"
-            class="w-16 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold text-right"
+            class="w-16 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold text-right ${!isChecked ? 'opacity-40' : ''}"
           />
           <span class="text-xs text-slate-400">%</span>
         </div>
@@ -6201,20 +6508,22 @@ function renderSplitMembersList() {
         <div class="flex items-center gap-1">
           <input
             type="number"
-            min="1"
-            value="1"
+            min="0"
+            step="1"
+            value="${hasSaved ? savedVal : 1}"
+            ${!isChecked ? 'disabled' : ''}
             data-uid="${m.id}"
             oninput="handleCustomSplitInput('${m.id}', this.value)"
-            class="w-14 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold text-right"
+            class="w-14 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold text-right ${!isChecked ? 'opacity-40' : ''}"
           />
           <span class="text-xs text-slate-400">shr</span>
         </div>
       `;
     } else {
-      // Equal
-      const eqShare = count > 0 ? (total / count) : 0;
+      // Equal (only divide among checked members)
+      const eqShare = isChecked && checkedCount > 0 ? (total / checkedCount) : 0;
       inputControl = `
-        <span class="font-bold text-indigo-600 dark:text-indigo-400 font-currency">
+        <span class="font-bold ${isChecked ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 line-through'} font-currency">
           ${formatCurrency(eqShare)}
         </span>
       `;
@@ -6223,20 +6532,27 @@ function renderSplitMembersList() {
     return `
       <div class="flex items-center justify-between py-1 px-1.5 text-xs">
         <label class="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked value="${m.id}" class="rounded text-indigo-600 split-member-cb" />
-          <span class="font-semibold text-slate-800 dark:text-slate-200">${m.name}</span>
+          <input type="checkbox" ${isChecked ? 'checked' : ''} value="${m.id}" onchange="handleSplitMemberToggle('${m.id}', this.checked)" class="rounded text-indigo-600 split-member-cb" />
+          <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHTML(m.name)}</span>
         </label>
         <div>${inputControl}</div>
       </div>
     `;
   }).join('');
+
+  validateAndUpdateSplitUI();
 }
 
 function handleCustomSplitInput(userId, val) {
-  AppState.customSplits[userId] = parseFloat(val) || 0;
+  if (val === '' || val === null || val === undefined) {
+    delete AppState.customSplits[userId];
+  } else {
+    AppState.customSplits[userId] = parseFloat(val) || 0;
+  }
+  validateAndUpdateSplitUI();
 }
 
-// Client-Side Receipt Image Attachment Handler
+// Client-Side Receipt Image Attachment Handler (Compresses image so Firestore 1 MiB limit is respected)
 function handleReceiptScan(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
@@ -6246,21 +6562,56 @@ function handleReceiptScan(e) {
     return;
   }
 
-  if (file.size > 5 * 1024 * 1024) {
-    showToast('Receipt image size exceeds 5MB limit.', 'error');
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('Receipt image size exceeds 10MB limit.', 'error');
     return;
   }
 
-  showToast('Attaching receipt image...', 'info', 1500);
+  showToast('Compressing & attaching receipt image...', 'info', 1500);
 
   const reader = new FileReader();
   reader.onload = function(evt) {
-    const dataUrl = evt.target.result;
-    const receiptInput = document.getElementById('expense-receipt');
-    if (receiptInput) {
-      receiptInput.value = dataUrl;
-    }
-    showToast(`Receipt attached: ${file.name}`, 'success');
+    const rawDataUrl = evt.target.result;
+    const img = new Image();
+    img.onload = function() {
+      try {
+        const MAX_DIM = 1000;
+        let width = img.width;
+        let height = img.height;
+        if (width > MAX_DIM || height > MAX_DIM) {
+          if (width > height) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        let compressed = canvas.toDataURL('image/jpeg', 0.7);
+        if (compressed.length > 700000) {
+          compressed = canvas.toDataURL('image/jpeg', 0.45);
+        }
+        const receiptInput = document.getElementById('expense-receipt');
+        if (receiptInput) {
+          receiptInput.value = compressed;
+        }
+        showToast(`Receipt attached (${Math.round(compressed.length / 1024)}KB)!`, 'success');
+      } catch (err) {
+        const receiptInput = document.getElementById('expense-receipt');
+        if (receiptInput) receiptInput.value = rawDataUrl;
+        showToast(`Receipt attached: ${file.name}`, 'success');
+      }
+    };
+    img.onerror = function() {
+      showToast('Failed to process receipt image.', 'error');
+    };
+    img.src = rawDataUrl;
   };
   reader.onerror = function() {
     showToast('Failed to load image file.', 'error');
@@ -6290,6 +6641,19 @@ function handleExpenseFormSubmit(e) {
     return;
   }
 
+  const splitValidation = validateAndUpdateSplitUI();
+  if (!splitValidation.valid) {
+    showToast(splitValidation.message || 'Please fix the split breakdown before saving.', 'error');
+    return;
+  }
+
+  const scopedCustomSplits = {};
+  splitBetween.forEach(uid => {
+    if (AppState.customSplits[uid] !== undefined) {
+      scopedCustomSplits[uid] = AppState.customSplits[uid];
+    }
+  });
+
   const visibilityCb = document.getElementById('expense-visibility-involved');
   const onlyInvolved = visibilityCb ? visibilityCb.checked : true;
 
@@ -6303,7 +6667,7 @@ function handleExpenseFormSubmit(e) {
     payerId,
     splitBetween,
     splitMode: AppState.splitMode,
-    customSplits: AppState.customSplits,
+    customSplits: scopedCustomSplits,
     visibility: onlyInvolved ? 'involved' : 'public',
     isPrivate: onlyInvolved,
     date,
@@ -6342,8 +6706,8 @@ function handleExpenseFormSubmit(e) {
 
 const EmailService = {
   provider: 'gmail-smtp',
-  senderName: 'Mayank Jindal',
-  senderEmail: 'jindalmayank019@gmail.com',
+  senderName: 'ShareWise',
+  senderEmail: '',
   autoDispatchEnabled: true,
 
   currentEmailDraft: {
@@ -6447,7 +6811,7 @@ function generateShareWiseEmailHtml({ headline, badgeText, badgeColor = '#059669
     <tr>
       <td style="background:#f8fafc;padding:16px 24px;border-top:1px solid #e2e8f0;text-align:center;font-size:11px;color:#94a3b8;line-height:1.6;">
         You received this notification because you are a member of a group on ShareWise.<br>
-        Sent by Mayank Jindal via ShareWise &bull; <a href="https://sharewise-gules.vercel.app" style="color:#059669;text-decoration:none;font-weight:600;">Visit ShareWise</a>
+        Sent via ShareWise &bull; <a href="https://sharewise-gules.vercel.app" style="color:#059669;text-decoration:none;font-weight:600;">Visit ShareWise</a>
       </td>
     </tr>
   </table>
@@ -6554,12 +6918,13 @@ async function sendAutomatedEmailNotification({ to, subject, html, text, type = 
   };
 
   try {
+    const activeSenderName = (AppState.currentUser && AppState.currentUser.name) ? AppState.currentUser.name : 'ShareWise';
     const payload = {
       to: validRecipients,
       subject,
       html,
       text,
-      senderName: 'Mayank Jindal'
+      senderName: activeSenderName
     };
 
     let apiUrl = getEmailApiUrl();
@@ -6667,7 +7032,8 @@ function dispatchExpenseEmails(expense, group) {
     }
 
     const memberShare = splits[uid] || (expense.amount / expense.splitBetween.length);
-    const dynamicPayUrl = `${baseUrl}?group=${group.id}&payExpense=${expense.id}&amount=${Math.round(memberShare)}&to=${expense.payerId}`;
+    const roundedShare = Math.round(memberShare * 100) / 100;
+    const dynamicPayUrl = `${baseUrl}?group=${group.id}&payExpense=${expense.id}&amount=${roundedShare}&to=${expense.payerId}`;
 
     const cleanTitle = (expense.title || 'expense').replace(/["'\[\]]/g, '').trim();
     const subject = `${payer.name} added ${cleanTitle} in ${group.name}`;
@@ -6679,13 +7045,13 @@ ${payer.name} recorded an expense on ShareWise:
 Expense: ${expense.title}
 Total Amount: Rs ${expense.amount}
 Group: ${group.name}
-Your Share: Rs ${Math.round(memberShare)}
+Your Share: Rs ${roundedShare}
 
 View group details:
 ${dynamicPayUrl}
 
 Thanks,
-Mayank Jindal via ShareWise`;
+${payer.name} via ShareWise`;
 
     const htmlBody = generateShareWiseEmailHtml({
       headline: `${payer.name} added an expense in ${group.name}`,
@@ -6694,7 +7060,7 @@ Mayank Jindal via ShareWise`;
         { label: 'Added By', value: payer.name },
         { label: 'Group', value: group.name },
         { label: 'Total Amount', value: `₹${expense.amount}` },
-        { label: 'Your Share', value: `₹${Math.round(memberShare)}` }
+        { label: 'Your Share', value: `₹${roundedShare}` }
       ],
       ctaText: 'View Group on ShareWise',
       ctaUrl: dynamicPayUrl,
@@ -6757,7 +7123,7 @@ Verify and confirm on ShareWise:
 ${verifyUrl}
 
 Thanks,
-Mayank Jindal via ShareWise`;
+ShareWise Team`;
 
   const htmlBody = generateShareWiseEmailHtml({
     headline: `Payment Verification for "${group.name}"`,
@@ -6841,7 +7207,7 @@ View group ledger:
 ${groupUrl}
 
 Thanks,
-Mayank Jindal via ShareWise`;
+ShareWise Team`;
 
   const htmlBody = generateShareWiseEmailHtml({
     headline: `Payment Confirmed in "${group.name}"`,
@@ -6915,7 +7281,7 @@ View group ledger:
 ${groupUrl}
 
 Thanks,
-Mayank Jindal via ShareWise`;
+ShareWise Team`;
 
   const htmlBody = generateShareWiseEmailHtml({
     headline: 'Payment Verification Declined',
@@ -6975,7 +7341,7 @@ function saveEmailGatewaySettings(settings) {
     localStorage.setItem('sharewise_emailjs_template_id', EmailService.emailjsTemplateId);
   }
   if (settings.senderName !== undefined) {
-    EmailService.senderName = settings.senderName.trim() || 'Mayank Jindal (ShareWise)';
+    EmailService.senderName = settings.senderName.trim() || 'ShareWise';
     localStorage.setItem('sharewise_email_sender_name', EmailService.senderName);
   }
   if (settings.senderEmail !== undefined) {
@@ -7055,20 +7421,27 @@ function openSettleModal(toUserId = null, suggestedAmount = null) {
   if (utrInput) utrInput.value = '';
 
   // Populate members of this group (excluding current user)
-  if (toSelect) {
-    const otherMembers = (activeGroup.members || [])
-      .filter(uid => !AppState.currentUser || uid !== AppState.currentUser.id)
-      .map(uid => AppState.users.find(u => u.id === uid) || { id: uid, name: 'Member' });
+  const otherMembers = (activeGroup.members || [])
+    .filter(uid => !AppState.currentUser || uid !== AppState.currentUser.id)
+    .map(uid => AppState.users.find(u => u.id === uid) || { id: uid, name: 'Member' });
 
-    toSelect.innerHTML = otherMembers.map(m => `
-      <option value="${m.id}" ${toUserId && m.id === toUserId ? 'selected' : ''}>
-        ${m.name} (${m.upiId ? `UPI: ${m.upiId}` : 'No UPI set'})
-      </option>
-    `).join('');
+  if (toSelect) {
+    if (otherMembers.length === 0) {
+      toSelect.innerHTML = `<option value="">No other members in this group yet</option>`;
+    } else {
+      toSelect.innerHTML = otherMembers.map(m => `
+        <option value="${m.id}" ${toUserId && m.id === toUserId ? 'selected' : ''}>
+          ${escapeHTML(m.name)} (${m.upiId ? `UPI: ${escapeHTML(m.upiId)}` : 'No UPI set'})
+        </option>
+      `).join('');
+    }
   }
 
   if (amountInput) {
-    amountInput.value = suggestedAmount ? Math.round(Number(suggestedAmount)) : '';
+    const numAmt = Number(suggestedAmount);
+    amountInput.value = (suggestedAmount !== null && !isNaN(numAmt) && numAmt > 0)
+      ? (Math.round(numAmt * 100) / 100)
+      : '';
   }
 
   openModal('modal-settle');
@@ -7077,27 +7450,63 @@ function openSettleModal(toUserId = null, suggestedAmount = null) {
 
 function updateSettleQrPreview() {
   const toSelect = document.getElementById('settle-to-user');
-  if (!toSelect || !toSelect.value) return;
-  const toUserId = toSelect.value;
-  const amount = parseFloat(document.getElementById('settle-amount').value) || 0;
-  const toUser = AppState.users.find(u => u.id === toUserId);
+  const amount = parseFloat((document.getElementById('settle-amount') || {}).value) || 0;
   const upiBadge = document.getElementById('settle-recipient-upi-badge');
   const directPayBtn = document.getElementById('settle-direct-pay-btn');
   const qrContainer = document.getElementById('settle-dynamic-qr-container');
 
+  const disableDirectPay = (reasonMsg) => {
+    if (directPayBtn) {
+      directPayBtn.href = '#';
+      directPayBtn.classList.add('opacity-50', 'pointer-events-none');
+      directPayBtn.onclick = function(e) {
+        e.preventDefault();
+        showToast(reasonMsg, 'warning');
+      };
+    }
+  };
+
+  if (!toSelect || !toSelect.value) {
+    if (upiBadge) upiBadge.textContent = 'No Recipient';
+    if (qrContainer) {
+      qrContainer.innerHTML = `<div class="text-[11px] text-zinc-400 px-3 text-center">Invite a member to this group first to generate a UPI QR code.</div>`;
+    }
+    disableDirectPay('Invite at least one other member to settle with.');
+    return;
+  }
+
+  const toUserId = toSelect.value;
+  const toUser = AppState.users.find(u => u.id === toUserId);
   if (!toUser) return;
 
-  const upiId = toUser.upiId || 'sharewise@upi';
+  if (!toUser.upiId || !String(toUser.upiId).trim()) {
+    if (upiBadge) upiBadge.textContent = 'UPI: Not configured';
+    if (qrContainer) {
+      qrContainer.innerHTML = `<div class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold px-3 text-center"><i class="fa-solid fa-triangle-exclamation mb-1 block text-sm"></i>${escapeHTML(toUser.name)} hasn't set a UPI ID yet.</div>`;
+    }
+    disableDirectPay(`${toUser.name} has not configured their UPI ID yet.`);
+    return;
+  }
+
+  const upiId = toUser.upiId.trim();
   if (upiBadge) upiBadge.textContent = `UPI: ${upiId}`;
 
-  // Build standard UPI dynamic intent string
-  const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(toUser.name)}&am=${amount > 0 ? amount : '100'}&cu=INR&tn=${encodeURIComponent('ShareWise Group Settlement')}`;
+  if (amount <= 0) {
+    if (qrContainer) {
+      qrContainer.innerHTML = `<div class="text-[11px] text-zinc-400 px-3 text-center">Enter a settlement amount above to generate the UPI QR code.</div>`;
+    }
+    disableDirectPay('Enter a settlement amount greater than ₹0.');
+    return;
+  }
 
-  // Update Direct Pay Now button (opens payment app directly)
+  const roundedAmt = Math.round(amount * 100) / 100;
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(toUser.name)}&am=${roundedAmt}&cu=INR&tn=${encodeURIComponent('ShareWise Group Settlement')}`;
+
   if (directPayBtn) {
     directPayBtn.href = upiUrl;
+    directPayBtn.classList.remove('opacity-50', 'pointer-events-none');
     directPayBtn.onclick = function() {
-      showToast(`Redirecting to UPI payment app for ₹${amount > 0 ? amount : 100}...`, 'info');
+      showToast(`Redirecting to UPI payment app for ₹${roundedAmt}...`, 'info');
     };
   }
 
@@ -7151,6 +7560,11 @@ function handleSettleSubmit(e) {
   const utrInput = document.getElementById('settle-utr-input');
   const utr = utrInput ? utrInput.value.trim() : '';
   const toUser = AppState.users.find(u => u.id === toUserId);
+
+  if (!toUserId) {
+    showToast('Please invite another member to this group before recording a settlement.', 'warning');
+    return;
+  }
 
   if (!amount || amount <= 0 || !AppState.currentUser) {
     showToast('Please enter a valid payment amount.', 'error');
@@ -7546,11 +7960,26 @@ function openModal(id) {
 }
 
 function closeModal(id) {
+  if (id === 'modal-roulette' && rouletteAnimationId) {
+    cancelAnimationFrame(rouletteAnimationId);
+    rouletteAnimationId = null;
+    const spinBtn = document.getElementById('roulette-spin-btn');
+    if (spinBtn) {
+      spinBtn.disabled = false;
+      spinBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+  }
   const modal = document.getElementById(id);
   if (modal) {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
   }
+}
+
+function openReceiptLightboxById(expId) {
+  const exp = (AppState.expenses || []).find(e => e.id === expId);
+  if (!exp || !exp.receiptUrl) return;
+  openReceiptLightbox(exp.receiptUrl, exp.title || 'Receipt');
 }
 
 function openReceiptLightbox(url, title) {
@@ -7600,7 +8029,7 @@ let pwaDeferredPrompt = null;
 // Register Service Worker smoothly without reload loops
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').then((reg) => {
+    navigator.serviceWorker.register('sw.js').then((reg) => {
       reg.update().catch(() => {});
     }).catch((err) => {
       console.warn('ShareWise ServiceWorker registration notice:', err);
